@@ -99,10 +99,10 @@ func TestNow(t *testing.T) {
 	now := time.Now()
 
 	n1 := orm.NowUnix()
-	a.True(n1.Time.After(now)).
+	a.True(!n1.Time.Before(now)).
 		False(n1.Valid)
 
 	n2 := orm.NowNullTime()
-	a.True(n2.Time.After(now)).
+	a.True(!n2.Time.Before(now)).
 		True(n2.Valid)
 }

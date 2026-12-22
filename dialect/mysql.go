@@ -300,8 +300,9 @@ func formatTime(col *core.Column, t time.Time) (string, error) {
 	return "'" + t.Format(datetimeLayouts[index]) + "'", nil
 }
 
-func (m *mysql) Backup(dsn, dest string) error {
-	conf, err := xm.ParseDSN(dsn)
+func (m *mysql) Backup(dsn, dest string) (err error) {
+	var conf *xm.Config
+	conf, err = xm.ParseDSN(dsn)
 	if err != nil {
 		return err
 	}
@@ -310,12 +311,14 @@ func (m *mysql) Backup(dsn, dest string) error {
 		panic("未指定数据库名")
 	}
 
-	h, p, err := net.SplitHostPort(conf.Addr)
+	var h, p string
+	h, p, err = net.SplitHostPort(conf.Addr)
 	if err != nil {
 		return err
 	}
 
-	output, err := os.Create(dest)
+	var output *os.File
+	output, err = os.Create(dest)
 	if err != nil {
 		return err
 	}

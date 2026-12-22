@@ -296,11 +296,12 @@ func TestDB_Debug(t *testing.T) {
 		buf := new(bytes.Buffer)
 
 		t.DB.Debug(func(v string) { buf.WriteString(v) })
-		_, err := t.DB.Query("select 1+1")
-		t.NotError(err)
+		rows, err := t.DB.Query("select 1+1")
+		t.NotError(err).NotError(rows.Close())
+
 		t.DB.Debug(nil)
-		_, err = t.DB.Query("select 2+2")
-		t.NotError(err)
+		rows, err = t.DB.Query("select 2+2")
+		t.NotError(err).NotError(rows.Close())
 
 		t.True(strings.Contains(buf.String(), "select 1+1")).
 			False(strings.Contains(buf.String(), "select 2+2"))

@@ -255,6 +255,10 @@ func (e *txEngine) SQLBuilder() *sqlbuilder.SQLBuilder {
 }
 
 func txInsertMany(ctx context.Context, tx Engine, max int, v ...TableNamer) error {
+	if max <= 0 {
+		panic("参数 max 必须大于零")
+	}
+
 	l := len(v)
 	for i := 0; i < l; i += max {
 		j := min(i+max, l)

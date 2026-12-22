@@ -7,6 +7,7 @@ package orm
 import (
 	"context"
 	"database/sql"
+	"errors"
 
 	"github.com/issue9/orm/v6/core"
 	"github.com/issue9/orm/v6/internal/model"
@@ -37,7 +38,7 @@ func NewDB(tablePrefix, dsn string, dialect Dialect) (*DB, error) {
 
 	ms, e, err := model.NewModels(db, dialect, tablePrefix)
 	if err != nil {
-		return nil, err
+		return nil, errors.Join(err, db.Close())
 	}
 
 	return &DB{

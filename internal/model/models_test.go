@@ -33,7 +33,8 @@ func newModules(a *assert.Assertion) *model.Models {
 		NotNil(ms.DB())
 
 	a.TB().Cleanup(func() {
-		a.NotError(os.Remove(testDB))
+		a.NotError(db.Close()).
+			NotError(os.Remove(testDB))
 	})
 
 	return ms

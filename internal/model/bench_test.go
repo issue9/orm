@@ -14,7 +14,7 @@ func BenchmarkNewModelNoCached(b *testing.B) {
 	a := assert.New(b, false)
 	ms := newModules(a)
 
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		m, err := ms.New(&User{})
 		a.NotError(err).NotNil(m)
 		ms.Close()
@@ -25,7 +25,7 @@ func BenchmarkNewModelCached(b *testing.B) {
 	a := assert.New(b, false)
 	ms := newModules(a)
 
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		m, err := ms.New(&User{})
 		a.NotError(err).NotNil(m)
 	}

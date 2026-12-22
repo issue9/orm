@@ -76,7 +76,7 @@ func (stmt *InsertStmt) KeyValue(col string, val any) *InsertStmt {
 	return stmt
 }
 
-// Columns 指定插入的列，多次指定，之前的会被覆盖。
+// Columns 指定插入的列
 func (stmt *InsertStmt) Columns(cols ...string) *InsertStmt {
 	stmt.cols = append(stmt.cols, cols...)
 	return stmt

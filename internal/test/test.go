@@ -126,7 +126,7 @@ func (s Suite) close() {
 
 		dn := t.DB.Dialect().DriverName()
 		if dn != Sqlite3.DriverName() && dn != Sqlite.DriverName() {
-			return
+			continue
 		}
 
 		// sqlite3 删除数据库文件

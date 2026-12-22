@@ -164,7 +164,7 @@ LOOP:
 			continue LOOP
 		}
 
-		if u.model.PrimaryKey.Name == c {
+		if u.model.PrimaryKey != nil && u.model.PrimaryKey.Name == c {
 			cols := make([]string, 0, len(u.model.PrimaryKey.Columns))
 			for _, col := range u.model.PrimaryKey.Columns {
 				cols = append(cols, col.Name)
@@ -242,7 +242,7 @@ func (u *Upgrader) DropIndex(name ...string) *Upgrader {
 // Do 执行操作
 func (u *Upgrader) Do() error {
 	if u.Err() != nil {
-		return u.Err()
+		return errors.Join(u.Err(), u.rollback())
 	}
 
 	for _, ddl := range u.ddl {

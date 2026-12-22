@@ -424,10 +424,11 @@ func buildInsertManySQL(e Engine, v ...TableNamer) (*sqlbuilder.InsertStmt, erro
 		return query, nil
 	}
 
-	var keys []string          // 保存列的顺序，方便后续元素获取值
-	var firstType reflect.Type // 记录数组中第一个元素的类型，保证后面的都相同
+	var keys []string              // 保存列的顺序，方便后续元素获取值
+	var firstType reflect.Type     // 记录数组中第一个元素的类型，保证后面的都相同
+	var ignoresKeys []*core.Column // 忽略的列，第一行中零值且自增的列记录在此
 
-	for i := 0; i < len(v); i++ {
+	for i := range v {
 		if obj, ok := v[i].(BeforeInserter); ok {
 			if err := obj.BeforeInsert(); err != nil {
 				return nil, err
@@ -451,6 +452,7 @@ func buildInsertManySQL(e Engine, v ...TableNamer) (*sqlbuilder.InsertStmt, erro
 
 				// 在为零值的情况下，若该列是 AI 或是有默认值，则过滤掉。无论该零值是否为手动设置的。
 				if field.IsZero() && (col.AI || col.HasDefault) {
+					ignoresKeys = append(ignoresKeys, col)
 					continue
 				}
 
@@ -474,9 +476,13 @@ func buildInsertManySQL(e Engine, v ...TableNamer) (*sqlbuilder.InsertStmt, erro
 					return nil, fmt.Errorf("未找到该名称 %s 的值", col.GoName)
 				}
 
-				// 在为零值的情况下，若该列是 AI 或是有默认值，则过滤掉。无论该零值是否为手动设置的。
-				if field.IsZero() && (col.AI || col.HasDefault) {
-					continue
+				// 当前列在第一行数据中是零值，且自增。
+				if slices.Contains(ignoresKeys, col) {
+					if !field.IsZero() {
+						continue
+					} else {
+						return nil, fmt.Errorf("列 %s 在第一行中为零值，当前行不是。", col.Name)
+					}
 				}
 
 				vals = append(vals, field.Interface())

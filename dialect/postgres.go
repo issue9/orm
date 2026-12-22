@@ -59,19 +59,22 @@ func (p *postgres) Fix(query string, args []any) (string, []any, error) {
 		return "", nil, err
 	}
 
-	// lib/pq 对 time.Time 的处理有问题，保存时不会考虑其时区，
-	// 直接从字面值当作零时区进行保存。
+	// lib/pq 对 time.Time 的处理有问题，保存时不会考虑其时区，直接从字面值当作零时区进行保存。
 	// https://github.com/lib/pq/issues/329
 	for index, arg := range args {
 		switch a := arg.(type) {
 		case time.Time:
 			args[index] = a.In(time.UTC)
 		case *time.Time:
-			args[index] = a.In(time.UTC)
+			if a != nil {
+				args[index] = a.In(time.UTC)
+			}
 		case sql.NullTime:
 			args[index] = sql.NullTime{Valid: a.Valid, Time: a.Time.In(time.UTC)}
 		case *sql.NullTime:
-			args[index] = &sql.NullTime{Valid: a.Valid, Time: a.Time.In(time.UTC)}
+			if a != nil {
+				args[index] = &sql.NullTime{Valid: a.Valid, Time: a.Time.In(time.UTC)}
+			}
 		}
 	}
 
