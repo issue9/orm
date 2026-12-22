@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -66,7 +66,10 @@ func (m *mysql) LastInsertIDSQL(_, _ string) (sql string, append bool) { return 
 
 func (m *mysql) VersionSQL() string { return `select version();` }
 
-func (m *mysql) Prepare(query string) (string, map[string]int, error) { return PrepareNamedArgs(query) }
+func (m *mysql) Prepare(query string) (string, map[string]int, error) {
+	s, a := PrepareNamedArgs(query)
+	return s, a, nil
+}
 
 func (m *mysql) CreateTableOptionsSQL(w *core.Builder, options map[string][]string) error {
 	if len(options[mysqlEngine]) == 1 {
@@ -102,10 +105,7 @@ func (m *mysql) DropConstraintStmtHook(stmt *sqlbuilder.DropConstraintStmt) ([]s
 		b.WString(" CONSTRAINT ").QuoteKey(stmt.Name)
 	}
 
-	query, err := b.String()
-	if err != nil {
-		return nil, err
-	}
+	query := b.String()
 	return []string{query}, nil
 }
 
@@ -121,17 +121,12 @@ func (m *mysql) DropIndexSQL(table, index string) (string, error) {
 		QuoteKey(table).
 		WString(" DROP INDEX ").
 		QuoteKey(index).
-		String()
+		String(), nil
 }
 
 func (m *mysql) TruncateTableSQL(table, _ string) ([]string, error) {
 	builder := core.NewBuilder("TRUNCATE TABLE ").QuoteKey(table)
-
-	query, err := builder.String()
-	if err != nil {
-		return nil, err
-	}
-	return []string{query}, nil
+	return []string{builder.String()}, nil
 }
 
 func (m *mysql) CreateViewSQL(replace, temporary bool, name, selectQuery string, cols []string) ([]string, error) {
@@ -145,22 +140,15 @@ func (m *mysql) CreateViewSQL(replace, temporary bool, name, selectQuery string,
 		builder.WString(" ALGORITHM=TEMPTABLE ")
 	}
 
-	q, err := appendViewBody(builder, name, selectQuery, cols)
-	if err != nil {
-		return nil, err
-	}
-	return []string{q}, nil
+	return []string{appendViewBody(builder, name, selectQuery, cols)}, nil
 }
 
 func (m *mysql) InsertDefaultValueHook(table string) (string, []any, error) {
-	query, err := core.NewBuilder("INSERT INTO").
+	query := core.NewBuilder("INSERT INTO").
 		QuoteKey(table).
 		WString("() VALUES ()").
 		String()
 
-	if err != nil {
-		return "", nil, err
-	}
 	return query, nil, nil
 }
 
@@ -262,7 +250,7 @@ func (m *mysql) buildType(typ string, col *core.Column, unsigned bool, l int) (s
 		w.WString(" DEFAULT ").WString(v)
 	}
 
-	return w.String()
+	return w.String(), nil
 }
 
 func (m *mysql) formatSQL(col *core.Column) (f string, err error) {

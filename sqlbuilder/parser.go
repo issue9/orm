@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -66,7 +66,7 @@ func fillArgs(query string, args []any) (string, error) {
 		}
 	}
 
-	return builder.String()
+	return builder.String(), nil
 }
 
 // 从表达式中获取列的名称

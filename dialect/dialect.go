@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -99,7 +99,7 @@ func oracleLimitSQL(limit any, offset ...any) (string, []any) {
 //
 // 命名参数替换成 ?，并返回参数名称对应在语句的位置。
 // query 中不能同时包含命名参数和 ?，否则将 panic。
-func PrepareNamedArgs(query string) (string, map[string]int, error) {
+func PrepareNamedArgs(query string) (string, map[string]int) {
 	orders := map[string]int{}
 	builder := core.NewBuilder("")
 	start := -1
@@ -135,11 +135,8 @@ func PrepareNamedArgs(query string) (string, map[string]int, error) {
 		write(query[start:])
 	}
 
-	q, err := builder.String()
-	if err != nil {
-		return "", nil, err
-	}
-	return q, orders, nil
+	q := builder.String()
+	return q, orders
 }
 
 func stdDropIndex(index string) (string, error) {
@@ -147,10 +144,10 @@ func stdDropIndex(index string) (string, error) {
 		return "", sqlbuilder.SyntaxError("DROP INDEX", "未指定列")
 	}
 
-	return core.NewBuilder("DROP INDEX ").QuoteKey(index).String()
+	return core.NewBuilder("DROP INDEX ").QuoteKey(index).String(), nil
 }
 
-func appendViewBody(builder *core.Builder, name, selectQuery string, cols []string) (string, error) {
+func appendViewBody(builder *core.Builder, name, selectQuery string, cols []string) string {
 	builder.WString(" VIEW ").QuoteKey(name)
 
 	if len(cols) > 0 {
@@ -166,10 +163,7 @@ func appendViewBody(builder *core.Builder, name, selectQuery string, cols []stri
 
 // 修正查询语句和查询参数的位置
 func fixQueryAndArgs(query string, args []any) (string, []any, error) {
-	query, orders, err := PrepareNamedArgs(query)
-	if err != nil {
-		return "", nil, err
-	}
+	query, orders := PrepareNamedArgs(query)
 
 	// 整理返回参数
 	named := make(map[int]any, len(orders))

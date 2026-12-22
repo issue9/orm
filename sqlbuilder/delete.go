@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -49,14 +49,11 @@ func (stmt *DeleteStmt) SQL() (string, []any, error) {
 		return "", nil, err
 	}
 
-	q, err := core.NewBuilder("DELETE FROM ").
+	q := core.NewBuilder("DELETE FROM ").
 		QuoteKey(stmt.table).
 		WString(" WHERE ").
 		WString(query).
 		String()
-	if err != nil {
-		return "", nil, err
-	}
 	return q, args, nil
 }
 

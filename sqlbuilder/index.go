@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -93,10 +93,7 @@ func (stmt *CreateIndexStmt) DDLSQL() ([]string, error) {
 	}
 	builder.TruncateLast(1).WBytes(')')
 
-	query, err := builder.String()
-	if err != nil {
-		return nil, err
-	}
+	query := builder.String()
 	return []string{query}, nil
 }
 

@@ -44,10 +44,7 @@ func (stmt *WhereStmt) Reset() {
 // SQL 生成 SQL 语句和对应的参数返回
 func (stmt *WhereStmt) SQL() (string, []any, error) {
 	cnt := 0
-	bs, err := stmt.builder.Bytes()
-	if err != nil {
-		return "", nil, err
-	}
+	bs := stmt.builder.Bytes()
 	for _, c := range bs {
 		if c == '?' || c == '@' {
 			cnt++
@@ -70,10 +67,7 @@ func (stmt *WhereStmt) SQL() (string, []any, error) {
 		}
 	}
 
-	query, err := stmt.builder.String()
-	if err != nil {
-		return "", nil, err
-	}
+	query := stmt.builder.String()
 	return query, stmt.args, nil
 }
 

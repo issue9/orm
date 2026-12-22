@@ -7,7 +7,7 @@ package createtable_test
 import (
 	"testing"
 
-	"github.com/issue9/assert/v5"
+	"github.com/issue9/assert/v6"
 
 	"github.com/issue9/orm/v6/core"
 	"github.com/issue9/orm/v6/internal/createtable"
@@ -58,8 +58,7 @@ func TestTable_CreateTableSQL(t *testing.T) {
 		},
 	}
 
-	query, err := tbl.CreateTableSQL("test")
-	a.NotError(err)
+	query := tbl.CreateTableSQL("test")
 	sqltest.Equal(a, query, `create table test( id integer not null,constraint users_pk primary key(id))`)
 }
 

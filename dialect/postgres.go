@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -33,12 +33,9 @@ func Postgres(driverName string) core.Dialect {
 func (p *postgres) VersionSQL() string { return `SHOW server_version;` }
 
 func (p *postgres) Prepare(query string) (string, map[string]int, error) {
-	query, orders, err := PrepareNamedArgs(query)
-	if err != nil {
-		return "", nil, err
-	}
+	query, orders := PrepareNamedArgs(query)
 
-	query, err = p.replace(query)
+	query, err := p.replace(query)
 	if err != nil {
 		return "", nil, err
 	}
@@ -102,7 +99,7 @@ func (p *postgres) replace(query string) (string, error) {
 		}
 	}
 
-	return build.String()
+	return build.String(), nil
 }
 
 func (p *postgres) CreateTableOptionsSQL(w *core.Builder, options map[string][]string) error {
@@ -121,11 +118,7 @@ func (p *postgres) TruncateTableSQL(table, ai string) ([]string, error) {
 		builder.WString(" RESTART IDENTITY")
 	}
 
-	query, err := builder.String()
-	if err != nil {
-		return nil, err
-	}
-	return []string{query}, nil
+	return []string{builder.String()}, nil
 }
 
 func (p *postgres) CreateViewSQL(replace, temporary bool, name, selectQuery string, cols []string) ([]string, error) {
@@ -139,11 +132,7 @@ func (p *postgres) CreateViewSQL(replace, temporary bool, name, selectQuery stri
 		builder.WString(" TEMPORARY ")
 	}
 
-	q, err := appendViewBody(builder, name, selectQuery, cols)
-	if err != nil {
-		return nil, err
-	}
-	return []string{q}, nil
+	return []string{appendViewBody(builder, name, selectQuery, cols)}, nil
 }
 
 func (p *postgres) TransactionalDDL() bool { return true }
@@ -237,7 +226,7 @@ func (p *postgres) buildType(typ string, col *core.Column, l int) (string, error
 		w.WString(" DEFAULT ").WString(v)
 	}
 
-	return w.String()
+	return w.String(), nil
 }
 
 func (p *postgres) formatSQL(col *core.Column) (f string, err error) {

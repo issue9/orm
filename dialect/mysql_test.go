@@ -8,7 +8,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/issue9/assert/v5"
+	"github.com/issue9/assert/v6"
 
 	"github.com/issue9/orm/v6/core"
 	"github.com/issue9/orm/v6/dialect"
@@ -108,8 +108,7 @@ func TestMysql_CreateTableOptions(t *testing.T) {
 		"mysql_charset": {"utf8"},
 	}))
 	a.True(builder.Len() > 0)
-	query, err := builder.String()
-	a.NotError(err)
+	query := builder.String()
 	sqltest.Equal(a, query, "engine=innodb character set=utf8")
 }
 

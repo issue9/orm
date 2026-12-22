@@ -7,7 +7,7 @@ package tags
 import (
 	"testing"
 
-	"github.com/issue9/assert/v5"
+	"github.com/issue9/assert/v6"
 )
 
 type testData struct { // 测试数据结构

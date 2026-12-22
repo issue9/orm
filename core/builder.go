@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -6,8 +6,7 @@ package core
 
 import (
 	"strings"
-
-	"github.com/issue9/errwrap"
+	"unicode/utf8"
 )
 
 // 作用于表名，列名等非关键字上的引号占位符。
@@ -22,7 +21,7 @@ const (
 // 出错时，错误信息会缓存，并在 [Builder.String] 或 [Builder.Bytes] 时返回，
 // 或是通过 [Builder.Err] 查看是否存在错误。
 type Builder struct {
-	buffer errwrap.Buffer
+	buffer []byte
 }
 
 // NewBuilder 声明一个新的 [Builder] 实例
@@ -38,19 +37,21 @@ func NewBuilder(str ...string) *Builder {
 
 // WString 写入一字符串
 func (b *Builder) WString(str string) *Builder {
-	b.buffer.WString(str)
+	b.buffer = append(b.buffer, str...)
 	return b
 }
 
 // WBytes 写入多个字符
 func (b *Builder) WBytes(c ...byte) *Builder {
-	b.buffer.WBytes(c)
+	b.buffer = append(b.buffer, c...)
 	return b
 }
 
 // WRunes 写入多个字符
 func (b *Builder) WRunes(r ...rune) *Builder {
-	b.buffer.WRunes(r)
+	for _, rr := range r {
+		b.buffer = utf8.AppendRune(b.buffer, rr)
+	}
 	return b
 }
 
@@ -72,49 +73,27 @@ func (b *Builder) QuoteColumn(col string) *Builder {
 
 // Reset 重置内容，同时也会将 err 设置为 nil
 func (b *Builder) Reset() *Builder {
-	b.buffer.Reset()
+	b.buffer = b.buffer[:0]
 	return b
 }
 
 // TruncateLast 去掉最后几个字符
 func (b *Builder) TruncateLast(n int) *Builder {
-	b.buffer.Truncate(b.Len() - n)
+	b.buffer = b.buffer[:b.Len()-n]
 	return b
 }
 
-// Err 返回错误内容
-func (b *Builder) Err() error { return b.buffer.Err }
-
 // String 获取表示的字符串
-func (b *Builder) String() (string, error) {
-	if b.Err() != nil {
-		return "", b.Err()
-	}
-	return b.buffer.String(), nil
-}
+func (b *Builder) String() string { return string(b.buffer) }
 
 // Bytes 获取表示的字符串
-func (b *Builder) Bytes() ([]byte, error) {
-	if b.Err() != nil {
-		return nil, b.Err()
-	}
-	return b.buffer.Bytes(), nil
-}
+func (b *Builder) Bytes() []byte { return b.buffer }
 
 // Len 获取长度
-func (b *Builder) Len() int { return b.buffer.Len() }
+func (b *Builder) Len() int { return len(b.buffer) }
 
 // Append 追加加一个 [Builder] 的内容
 func (b *Builder) Append(v *Builder) *Builder {
-	if b.Err() != nil {
-		return b
-	}
-
-	str, err := v.String()
-	if err == nil {
-		return b.WString(str)
-	}
-	b.buffer.Err = err
-
+	b.buffer = append(b.buffer, v.buffer...)
 	return b
 }

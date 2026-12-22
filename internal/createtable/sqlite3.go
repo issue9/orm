@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -35,7 +35,7 @@ type Sqlite3Constraint struct {
 }
 
 // CreateTableSQL 生成 create table 语句
-func (t Sqlite3Table) CreateTableSQL(name string) (string, error) {
+func (t Sqlite3Table) CreateTableSQL(name string) string {
 	builder := core.NewBuilder("CREATE TABLE ").
 		WString(name).
 		WBytes('(')

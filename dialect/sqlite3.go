@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -48,7 +48,8 @@ func (s *sqlite3) LastInsertIDSQL(table, col string) (sql string, append bool) {
 func (s *sqlite3) VersionSQL() string { return `select sqlite_version();` }
 
 func (s *sqlite3) Prepare(query string) (string, map[string]int, error) {
-	return PrepareNamedArgs(query)
+	q, a := PrepareNamedArgs(query)
+	return q, a, nil
 }
 
 func (s *sqlite3) CreateTableOptionsSQL(w *core.Builder, options map[string][]string) error {
@@ -123,10 +124,7 @@ func (s *sqlite3) AddConstraintStmtHook(stmt *sqlbuilder.AddConstraintStmt) ([]s
 		return nil, fmt.Errorf("已经存在相同的约束名：%s", stmt.Name)
 	}
 
-	query, err := builder.String()
-	if err != nil {
-		return nil, err
-	}
+	query := builder.String()
 	info.Constraints[stmt.Name] = &createtable.Sqlite3Constraint{
 		Type: stmt.Type,
 		SQL:  query,
@@ -173,11 +171,7 @@ func (s *sqlite3) buildSQLS(e core.Engine, table *createtable.Sqlite3Table, tabl
 	ret := make([]string, 0, len(table.Indexes)+1)
 	tmpName := "temp_" + tableName + "_temp"
 
-	query, err := table.CreateTableSQL(tmpName)
-	if err != nil {
-		return nil, err
-	}
-	ret = append(ret, query)
+	ret = append(ret, table.CreateTableSQL(tmpName))
 
 	sel := sqlbuilder.Select(e).From(tableName)
 	for col := range table.Columns {
@@ -221,10 +215,7 @@ func (s *sqlite3) TruncateTableSQL(table, ai string) ([]string, error) {
 	builder := core.NewBuilder("DELETE FROM ").
 		QuoteKey(table)
 
-	query, err := builder.String()
-	if err != nil {
-		return nil, err
-	}
+	query := builder.String()
 
 	if ai == "" {
 		return []string{query}, nil
@@ -233,12 +224,9 @@ func (s *sqlite3) TruncateTableSQL(table, ai string) ([]string, error) {
 	ret := make([]string, 2)
 	ret[0] = query
 
-	ret[1], err = builder.Reset().WString("DELETE FROM SQLITE_SEQUENCE WHERE name=").
+	ret[1] = builder.Reset().WString("DELETE FROM SQLITE_SEQUENCE WHERE name=").
 		Quote(table, '\'', '\'').
 		String()
-	if err != nil {
-		return nil, err
-	}
 
 	return ret, nil
 }
@@ -246,12 +234,9 @@ func (s *sqlite3) TruncateTableSQL(table, ai string) ([]string, error) {
 func (s *sqlite3) CreateViewSQL(replace, temporary bool, name, selectQuery string, cols []string) ([]string, error) {
 	ret := make([]string, 0, 2)
 	if replace {
-		query, err := core.NewBuilder("DROP VIEW IF EXISTS ").
+		query := core.NewBuilder("DROP VIEW IF EXISTS ").
 			QuoteKey(name).
 			String()
-		if err != nil {
-			return nil, err
-		}
 		ret = append(ret, query)
 	}
 
@@ -260,10 +245,7 @@ func (s *sqlite3) CreateViewSQL(replace, temporary bool, name, selectQuery strin
 		builder.WString(" TEMPORARY ")
 	}
 
-	q, err := appendViewBody(builder, name, selectQuery, cols)
-	if err != nil {
-		return nil, err
-	}
+	q := appendViewBody(builder, name, selectQuery, cols)
 	return append(ret, q), nil
 }
 
@@ -319,7 +301,7 @@ func (s *sqlite3) buildType(typ string, col *core.Column) (string, error) {
 		w.WString(" DEFAULT ").WString(v)
 	}
 
-	return w.String()
+	return w.String(), nil
 }
 
 func (s *sqlite3) formatSQL(v any) (f string, err error) {

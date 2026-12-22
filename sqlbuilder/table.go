@@ -231,11 +231,7 @@ func (stmt *CreateTableStmt) DDLSQL() ([]string, error) {
 		return nil, err
 	}
 
-	q, err := w.String()
-	if err != nil {
-		return nil, err
-	}
-	sqls := []string{q}
+	sqls := []string{w.String()}
 
 	indexes, err := createIndexSQL(stmt)
 	if err != nil {
@@ -448,12 +444,9 @@ func (stmt *DropTableStmt) DDLSQL() ([]string, error) {
 	qs := make([]string, 0, len(stmt.tables))
 
 	for _, table := range stmt.tables {
-		q, err := core.NewBuilder("DROP TABLE IF EXISTS ").
+		q := core.NewBuilder("DROP TABLE IF EXISTS ").
 			QuoteKey(table).
 			String()
-		if err != nil {
-			return nil, err
-		}
 
 		qs = append(qs, q)
 	}

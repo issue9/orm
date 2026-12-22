@@ -9,7 +9,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/issue9/assert/v5"
+	"github.com/issue9/assert/v6"
 
 	"github.com/issue9/orm/v6/core"
 	"github.com/issue9/orm/v6/dialect"
@@ -295,7 +295,7 @@ func BenchmarkPostgres_Fix(b *testing.B) {
 
 	s1 := "SELECT * FROM tbl WHERE uid>? AND group=? AND username LIKE ?"
 
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		_, _, err := p.Fix(s1, nil)
 		a.NotError(err)
 	}

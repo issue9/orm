@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -137,13 +137,9 @@ func (stmt *DropViewStmt) DDLSQL() ([]string, error) {
 		return nil, SyntaxError("DROP VIEW", "未指定表名")
 	}
 
-	query, err := core.NewBuilder("DROP VIEW IF EXISTS ").
+	query := core.NewBuilder("DROP VIEW IF EXISTS ").
 		QuoteKey(stmt.name).
 		String()
-	if err != nil {
-		return nil, err
-	}
-
 	return []string{query}, nil
 }
 

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -74,10 +74,7 @@ func (stmt *AddColumnStmt) DDLSQL() ([]string, error) {
 		WBytes(' ').
 		WString(typ)
 
-	query, err := buf.String()
-	if err != nil {
-		return nil, err
-	}
+	query := buf.String()
 	return []string{query}, nil
 }
 
@@ -147,10 +144,7 @@ func (stmt *DropColumnStmt) DDLSQL() ([]string, error) {
 		WString(" DROP COLUMN ").
 		QuoteKey(stmt.ColumnName)
 
-	query, err := buf.String()
-	if err != nil {
-		return nil, err
-	}
+	query := buf.String()
 	return []string{query}, nil
 }
 

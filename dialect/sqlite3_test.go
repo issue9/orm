@@ -8,7 +8,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/issue9/assert/v5"
+	"github.com/issue9/assert/v6"
 
 	"github.com/issue9/orm/v6/core"
 	"github.com/issue9/orm/v6/dialect"
@@ -184,8 +184,7 @@ func TestSqlite3_CreateTableOptions(t *testing.T) {
 		"sqlite3_rowid": {"false"},
 	}))
 	a.True(builder.Len() > 0)
-	query, err := builder.String()
-	a.NotError(err)
+	query := builder.String()
 	sqltest.Equal(a, query, "without rowid")
 
 	builder.Reset()

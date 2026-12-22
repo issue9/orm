@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -180,10 +180,7 @@ func (stmt *SelectStmt) SQL() (string, []any, error) {
 		builder.WString(" FOR UPDATE")
 	}
 
-	query, err := builder.String()
-	if err != nil {
-		return "", nil, err
-	}
+	query := builder.String()
 	return query, args, nil
 }
 
@@ -277,14 +274,14 @@ func (stmt *SelectStmt) From(table string, alias ...string) *SelectStmt {
 
 	switch len(alias) {
 	case 0:
-		stmt.tableExpr, stmt.err = builder.String()
+		stmt.tableExpr = builder.String()
 	case 1:
 		if alias[0] == "" {
 			break
 		}
 
 		builder.WString(" AS ").QuoteKey(alias[0])
-		stmt.tableExpr, stmt.err = builder.String()
+		stmt.tableExpr = builder.String()
 	default:
 		stmt.err = errors.New("过多的 alias 参数")
 	}
@@ -385,7 +382,7 @@ func (stmt *SelectStmt) Group(col string) *SelectStmt {
 		return stmt
 	}
 
-	stmt.group, stmt.err = core.NewBuilder(" GROUP BY ").
+	stmt.group = core.NewBuilder(" GROUP BY ").
 		WString(col).
 		WBytes(' ').
 		String()

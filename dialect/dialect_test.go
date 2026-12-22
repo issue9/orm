@@ -8,7 +8,7 @@ import (
 	"database/sql"
 	"testing"
 
-	"github.com/issue9/assert/v5"
+	"github.com/issue9/assert/v6"
 
 	"github.com/issue9/orm/v6/internal/sqltest"
 )
@@ -54,7 +54,6 @@ func TestPrepareNamedArgs(t *testing.T) {
 		input  string
 		query  string
 		orders map[string]int
-		err    bool
 	}{
 		{
 			input:  "select * from table",
@@ -99,15 +98,9 @@ func TestPrepareNamedArgs(t *testing.T) {
 	}
 
 	for _, item := range data {
-		q, o, err := PrepareNamedArgs(item.input)
+		q, o := PrepareNamedArgs(item.input)
 
-		if item.err {
-			a.Error(err).Nil(o).Empty(q)
-			continue
-		}
-
-		a.NotError(err).
-			Equal(o, item.orders)
+		a.Equal(o, item.orders)
 		sqltest.Equal(a, q, item.query)
 	}
 

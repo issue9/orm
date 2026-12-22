@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -154,10 +154,7 @@ func (stmt *InsertStmt) SQL() (string, []any, error) {
 	}
 	builder.TruncateLast(1)
 
-	query, err := builder.String()
-	if err != nil {
-		return "", nil, err
-	}
+	query := builder.String()
 	return query, args, nil
 }
 
@@ -166,11 +163,7 @@ func (stmt *InsertStmt) insertDefault(builder *core.Builder) (string, []any, err
 		return hook.InsertDefaultValueHook(stmt.table)
 	}
 
-	query, err := builder.WString(" DEFAULT VALUES").String()
-	if err != nil {
-		return "", nil, err
-	}
-
+	query := builder.WString(" DEFAULT VALUES").String()
 	return query, nil, nil
 }
 
@@ -194,10 +187,7 @@ func (stmt *InsertStmt) fromSelect(builder *core.Builder) (string, []any, error)
 		return "", nil, err
 	}
 
-	q, err := builder.WString(query).String()
-	if err != nil {
-		return "", nil, err
-	}
+	q := builder.WString(query).String()
 	return q, args, nil
 }
 

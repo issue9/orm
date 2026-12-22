@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -194,10 +194,7 @@ func (stmt *AddConstraintStmt) DDLSQL() ([]string, error) {
 		panic(fmt.Sprintf("未知的约束类型 %v", stmt.Type))
 	}
 
-	query, err := builder.String()
-	if err != nil {
-		return nil, err
-	}
+	query := builder.String()
 	return []string{query}, nil
 }
 
@@ -272,10 +269,7 @@ func (stmt *DropConstraintStmt) DDLSQL() ([]string, error) {
 		WString(" DROP CONSTRAINT ").
 		QuoteKey(stmt.Name)
 
-	query, err := builder.String()
-	if err != nil {
-		return nil, err
-	}
+	query := builder.String()
 	return []string{query}, nil
 }
 

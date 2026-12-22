@@ -7,7 +7,7 @@ package core
 import (
 	"testing"
 
-	"github.com/issue9/assert/v5"
+	"github.com/issue9/assert/v6"
 )
 
 func TestNewModel(t *testing.T) {

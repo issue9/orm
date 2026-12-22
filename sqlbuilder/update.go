@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -150,10 +150,7 @@ func (stmt *UpdateStmt) SQL() (string, []any, error) {
 		args = append(args, wa...)
 	}
 
-	query, err := buf.String()
-	if err != nil {
-		return "", nil, err
-	}
+	query := buf.String()
 	return query, args, nil
 }
 
