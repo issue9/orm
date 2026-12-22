@@ -16,6 +16,8 @@ type User struct {
     Age      int    `orm:"name(age)"`
     Username string `orm:"name(username);unique(u_unique_username)"`
 }
+
+func (u *User) TableName() string { return "users" }
 ```
 
 ### TransactionalDDL
@@ -34,10 +36,10 @@ CREATE INDEX i_user_index ON users (name);
 
 两条 create 才组成一个完整的创建表的操作。
 
-如果不支持 TransactionalDDL 的，那么这些语句会分开执行，中断出错了，也没法回滚；
-而支持 TransactionalDDL 的，这些步骤只出错，都会被撤消。
+如果不支持 TransactionalDDL，那么这些语句会分开执行，中途出错也没法回滚；
+而支持 TransactionalDDL 的，一旦某一步出错，之前已执行的步骤都会被撤销。
 
-所在以 TransactionalDDL 值不同的数据库中，执行某些操作，其行为可能会有稍微的差别。
+所以在 TransactionalDDL 值不同的数据库中，执行某些操作，其行为可能会有稍微的差别。
 
 ### create
 
@@ -73,8 +75,8 @@ id, err := db.LastInsertID(&User{
 ```
 
 如果需要获得 Last Insert ID 的值，建议采用 `LastInsertID` 方法获取，
-而不是通过 `sql.Result.LastInsertID`，部分数据库（比如 postgres）
-无法通过 `sql.Result.LastInertID` 获取 ID，但是 `db.LastInsertID`
+而不是通过 `sql.Result.LastInsertId`，部分数据库（比如 postgres）
+无法通过 `sql.Result.LastInsertId` 获取 ID，但是 `db.LastInsertID`
 会处理这种情况。
 
 必须要有自增列，否则会出错！
@@ -88,7 +90,7 @@ result, err := db.Update(&User{
     Age:  0, // 零值，不会更新到数据库
 })
 
-result, err := db.Update(&User{
+result, err = db.Update(&User{
     ID:   1,
     Name: "test",
     Age:  0,
@@ -96,10 +98,10 @@ result, err := db.Update(&User{
 ```
 
 update 会根据当前传递对象的非零值字段中查找 AI、PK 和唯一约束，
-只要找到了就符根据这些约束作为查询条件，其它值作为更新内容进行更新。
+只要找到了就根据这些约束作为查询条件，其它值作为更新内容进行更新。
 
 默认情况下，零值不会被更新，这在大对象中，会节省不少操作。
-当然如果需要更新零值到数据库，则需要在 `Update()` 的第二个参中指定列名。
+当然如果需要更新零值到数据库，则需要在 `Update()` 的第二个参数中指定列名。
 
 如果需要更新 AI、PK 和唯一约束本身的内容，可以通过 sqlbuilder
 进行一些高级的操作。
@@ -116,7 +118,7 @@ result, err := db.Delete(&User{ID: 1})
 result, err = db.Delete(&User{Username: "example"})
 
 
-// 同时指这了 AI 和唯一约束，则优先 AI 作查询。
+// 同时指定了 AI 和唯一约束，则优先 AI 作查询。
 result, err = db.Delete(&User{
     ID: 1,
     Username: "example",
@@ -130,10 +132,10 @@ result, err = db.Delete(&User{
 
 ### truncate
 
-truncate 会清空表内容，同时将该的自增计数重置为从 1 开始。
+truncate 会清空表内容，同时将其自增计数重置为从 1 开始。
 
 ```go
-err :=db.Truncate(&User{})
+err := db.Truncate(&User{})
 ```
 
 ### select
@@ -141,18 +143,25 @@ err :=db.Truncate(&User{})
 ```go
 // 查找 ID 为 1 的 User 数据。会将 u 的其它字段填上。
 u := &User{ID: 1}
-err := db.Select(u)
+found, err := db.Select(u)
 ```
 
 ### count
 
-count 用于统计符合指定条件的所有数据。所有非零值都参与计算，
-以 `AND` 作为各个查询条件的连接。
+可以借助 `DB.Where()` 生成的条件语句统计符合指定条件的数据数量，
+表名由传入的 `TableNamer` 决定：
 
 ```go
 // 相当于 SELECT count(*) FROM users WHERE name='name' AND age=18
-count, err := db.Count(&User{
-    Name: "name",
-    Age: 18,
-})
+count, err := db.Where("name=? AND age=?", "name", 18).Count(&User{})
+```
+
+也可以直接使用 sqlbuilder 构建统计语句：
+
+```go
+count, err := db.SQLBuilder().Select().
+    Column("count(*) AS cnt").
+    From(orm.TableName(&User{})).
+    Where("name=? AND age=?", "name", 18).
+    QueryInt("cnt")
 ```

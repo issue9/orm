@@ -17,15 +17,16 @@
 // 默认情况下，orm 包并不会加载任何数据库的实例。所以想要用哪个数据库，需要手动初始化：
 //
 //	import (
-//	    _ github.com/mattn/go-sqlite3       // 加载数据库驱动
-//	    _ github.com/issue9/orm/v6/dialect  // sqlite3 的 dialect 声明在此处
+//	    "github.com/issue9/orm/v6"
+//	    "github.com/issue9/orm/v6/dialect" // sqlite3 的 dialect 声明在此处
+//	    _ "github.com/mattn/go-sqlite3"     // 加载数据库驱动
 //	)
 //
-//	// 初始化一个 DB
-//	db1 := orm.NewDB("./db1", dialect.Sqlite3("sqlite3"))
+//	// 初始化一个 DB，第一个参数为空表示表名前缀为空
+//	db1, err := orm.NewDB("", "./db1", dialect.Sqlite3("sqlite3"))
 //
-//	// 另一个 DB 实例
-//	db2 := orm.NewDB("./db2", dialect.Sqlite3("sqlite3"))
+//	// 另一个 DB 实例，可指定表名前缀
+//	db2, err := orm.NewDB("p_", "./db2", dialect.Sqlite3("sqlite3"))
 //
 // 占位符
 //
@@ -37,7 +38,7 @@
 //
 //	select * from user where {#group}=1
 //
-// 在实际执行时，相关的占位符就会被替换成与当前环境想容的实例，
+// 在实际执行时，相关的占位符就会被替换成与当前环境相容的实例，
 // 如在数据库为 mysql 时，会被替换成以下语句，然后再执行：
 //
 //	select * from p_user where `group`=1
@@ -51,19 +52,20 @@
 // orm 包通过 struct tag 来描述 model 在数据库中的结构。大概格式如下：
 //
 //	type User struct {
-//	    Id          int64      `orm:"name(id);ai;"`
+//	    Id          int64      `orm:"name(id);ai"`
 //	    FirstName   string     `orm:"name(first_name);index(index_name)"`
-//	    LastName    string     `orm:"name(first_name);index(index_name)"`
+//	    LastName    string     `orm:"name(last_name);index(index_name)"`
 //
-//	    // 此处group会自动加上引号，无须担心是否为关键字
-//	    Group       string	   `orm:"name(group)"`
+//	    // 此处 group 会自动加上引号，无须担心是否为关键字
+//	    Group       string     `orm:"name(group)"`
 //	}
 //
+//	func (u *User) TableName() string { return "user" }
+//
 //	// 通过 [ApplyModeler] 接口，指定表的额外数据。若不需要，可不用实现该接口
-//	func(u *User) ApplyModel(m *core.Model) error {
-//	    m.Name = "user"
-//	    m.Options["engine"] = "innodb"
-//	    m.Options["charset"] = "utf8"
+//	func (u *User) ApplyModel(m *core.Model) error {
+//	    m.Options["mysql_engine"] = []string{"innodb"}
+//	    m.Options["mysql_charset"] = []string{"utf8"}
 //	    return nil
 //	}
 //
@@ -90,7 +92,7 @@
 //
 //	index(index_name): 普通的关键字索引，同 unique 一样会将名称相同的索引定义为一个联合索引。
 //
-//	occ(true|false) 当前列作为乐观锁字段。
+//	occ 当前列作为乐观锁字段。
 //
 //	作为乐观锁的字段，其值表示的是线上数据的值，在更新时，会自动给线上的值加 1。
 //
@@ -128,38 +130,38 @@
 // Update:
 //
 //	// 将 id 为 1 的记录的 FirstName 更改为 abc；对象中的零值不会被提交。
-//	db.Update(&User{Id:1,FirstName:"abc"})
-//	sqlbuilder.Update(db).Table("table").Where("id=?",1).Set("FirstName", "abc").Exec()
+//	db.Update(&User{Id: 1, FirstName: "abc"})
+//	sqlbuilder.Update(db).Table("user").Where("id=?", 1).Set("first_name", "abc").Exec()
 //
 // Delete:
 //
 //	// 删除 id 为 1 的记录
-//	e.Delete(&User{Id:1})
-//	sqlbuilder.Delete(e).Table("table").Where("id=?",1).Exec()
+//	db.Delete(&User{Id: 1})
+//	sqlbuilder.Delete(db).Table("user").Where("id=?", 1).Exec()
 //
 // Insert:
 //
 //	// 插入一条数据
-//	db.Insert(&User{Id:1,FirstName:"abc"})
-//	// 一次性插入多条数据
-//	tx.InsertMany(&User{Id:1,FirstName:"abc"},&User{Id:1,FirstName:"abc"})
+//	db.Insert(&User{FirstName: "abc"})
+//	// 一次性插入多条数据，max 表示单条 SQL 最多插入的行数
+//	db.InsertMany(10, &User{FirstName: "abc"}, &User{FirstName: "def"})
 //
 // Select:
 //
-//	// 导出 id=1 的数据
-//	_,err := sqlbuilder.Select(e, e.Dialect()).Select("*").From("{table}").Where("id=1").QueryObj(obj)
+//	// 导出 id=1 的数据到 obj 中
+//	_, err := sqlbuilder.Select(db).Column("*").From("{user}").Where("id=1").QueryObject(true, obj)
 //	// 导出 id 为 1 的数据，并回填到 user 实例中
-//	user := &User{Id:1}
-//	err := e.Select(u)
+//	user := &User{Id: 1}
+//	found, err := db.Select(user)
 //
 // Query/Exec:
 //
 //	// Query 返回参数与 sql.Query 是相同的
 //	sql := "select * from tbl_name where id=?"
-//	rows, err := e.Query(sql, []any{5})
+//	rows, err := db.Query(sql, 5)
 //	// Exec 返回参数与 sql.Exec 是相同的
 //	sql = "update tbl_name set name=? where id=?"
-//	r, err := e.Exec(sql, []any{"name1", 5})
+//	r, err := db.Exec(sql, "name1", 5)
 //
 // 事务：
 //

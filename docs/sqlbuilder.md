@@ -12,16 +12,16 @@ sqlbuilder.CreateTable(e).Column(...)
 1. 通过 sqlbuilder.SQLBuilder 对象生成：
 
 ```go
-builder := sqlbuiler.NewSQLBuilder(e)
-builder.CreateTable().Column(...) // 创建表
-builder.Update().Table(...)       // 更新表
+builder := sqlbuilder.New(e)
+builder.CreateTable().Table("users") // 创建表
+builder.Update().Table("users")      // 更新表
 ```
 
 1. 或是通过 DB 和 Tx 的 SQLBuilder() 方法，这种方法本质是和 sqlbuilder.SQLBuilder
-是一样的，只不过在 DB 和 Tx 中预先初始化了 SQLBuilder。
+是一样的，只不过在 DB 中预先初始化了 SQLBuilder。
 
 ```go
-stmt := sqlbuilder.Select(db)
+stmt := sqlbuilder.Select(db).
     Column("*").
     From("users", "u").
     Where("id>@id", sql.Named("id", 1)).
@@ -35,17 +35,17 @@ stmt.QueryObject(false, &list)
 
 ### 命名参数
 
-支持 Go 1.8 之后提供的 `sql.NamedArgs` 格式的命名参数。在链式操作中，并不要求语句的顺序，比如：
+支持 `sql.NamedArg` 格式的命名参数。在链式操作中，并不要求语句的顺序，比如：
 
 ```go
-stmt1, err := sqlbuilder.Select(db)
+stmt1, err := sqlbuilder.Select(db).
     Column("*").
     From("users", "u").
     Where("id>?", 1).
     Limit(20, 10).
     Prepare()
 
-stmt2, err := sqlbuilder.Select(db)
+stmt2, err := sqlbuilder.Select(db).
     From("users", "u").
     Column("*").
     Limit(20, 10).
@@ -61,22 +61,28 @@ SELECT * FROM users AS u WHERE id>? LIMIT ? OFFSET ?
 
 所以在调用预编译的语句时，给的参数也必须是一样的，
 而不是按照链式语句的参数顺序就行了。
-这就成造成了，一旦你的语句需要预编译，那么链式操作带来的只有麻烦而不是便捷。
+这就造成了，一旦你的语句需要预编译，那么链式操作带来的只有麻烦而不是便捷。
 
 所以在这类操作中，推荐使用命名参数的方式调用：
 
 ```go
-stmt2, err := sqlbuilder.Select(db)
+stmt, err := sqlbuilder.Select(db).
     From("users", "u").
     Column("*").
     Limit(sql.Named("limit", 20), sql.Named("offset", 10)).
     Where("id>@id", sql.Named("id", 1)).
     Prepare()
-stmt2.Query([]any{
+if err != nil {
+    panic(err)
+}
+defer stmt.Close()
+
+list := make([]*User, 0, 10)
+_, err = stmt.QueryObject(false, &list,
     sql.Named("id", 1),
     sql.Named("offset", 30),
     sql.Named("limit", 20),
-})
+)
 ```
 
 ### 占位符
@@ -97,19 +103,21 @@ query := sqlbuilder.Select(db).
 ```
 
 还支持使用 # 表示表名前缀，这在将多个实例安装在同一个数据库时非常有用，
-表名前缀由 `New` 或是 `DB.Prefix` 指定。
+表名前缀由 `orm.NewDB` 的第一个参数指定，可通过 `DB.TablePrefix()` 查看，
+或由 `DB.New()` 创建不同前缀的实例。
 
-### CrateTable/TruncateTable/DropTable
+### CreateTable/TruncateTable/DropTable
 
 ```go
 // 创建表
 creator := sqlbuilder.CreateTable(db).
     Table("users").
-    AutoIncrement("id", core.Int64Type). // 自增列
-    Column("name", core.StringType, false, false, nil).
-    Column("username", core.StringType, false, false, nil).
-    Column("age", core.IntType, false, false, nil).
-    PK("u_unique_username", "username").  // 唯一约束
+    AutoIncrement("id", core.Int64). // 自增列
+    Column("name", core.String, false, false, nil).
+    Column("username", core.String, false, false, nil).
+    Column("age", core.Int, false, false, nil).
+    PK("pk_users", "id").                    // 主键约束
+    Unique("u_unique_username", "username"). // 唯一约束
     Check("chk_age_great_18", "age>18")
 
 // 清空表
@@ -134,8 +142,8 @@ sqlbuilder.Insert(e).Table("users").Columns("name","age").
 
 ```go
 sqlbuilder.Insert(e).Table("users").
-    KeyValue("name","alice").
-    KeyValues("age",18)
+    KeyValue("name", "alice").
+    KeyValue("age", 18)
 ```
 
 当然也支持 `DEFAULT VALUES` 地插入数据，当然前提是你的表中所有字段都有提供默认值。
@@ -160,6 +168,7 @@ sqlbuilder.Select(e).Column("age").
 
 ```go
 sqlbuilder.Delete(e).
+    Table("users").
     Where("id=?", 1).
     Exec()
 ```
@@ -168,9 +177,10 @@ sqlbuilder.Delete(e).
 
 ```go
 sqlbuilder.Update(e).
-    Where("id=?", 1).
+    Table("users").
     Increase("age", 1). // 增加列的值
-    OCC("version", 5). // 如果服务器上 version 值不为 5，则会更新失败
+    OCC("version", 5).  // 如果服务器上 version 值不为 5，则会更新失败
+    Where("id=?", 1).
     Exec()
 ```
 
@@ -193,16 +203,16 @@ stmt.Where("id>?", 1).
 生成 SQL 语句为：
 
 ```sql
-WHERE id>? AND id>? AND name LIKE ? AND id IN(?,?,?) OR id BETWEEN 1 AND 2 AND id LIKE ? AND name IS NULL OR name IS NOT NULL
+WHERE id>? AND id>? AND name LIKE ? AND id IN(?,?,?) OR id BETWEEN ? AND ? AND id LIKE ? AND name IS NULL OR name IS NOT NULL
 ```
 
 子查询条件
 
 ```go
 stmt.Where("id>?", 1).
-    AndGroup().
-    AndBetween("id", 1, 2).
-    EndGroup().
+    AndGroup(func(w *sqlbuilder.WhereStmt) {
+        w.AndBetween("id", 1, 2)
+    }).
     OrIsNull("id")
 ```
 
@@ -231,17 +241,17 @@ Select 支持大部分标准的 SQL 语句，对调用顺序没要求。
 builder := sqlbuilder.Select(e).Column("id").
     Columns("username as name", "age").
     Where("id=?", 5).
-    Limit(20,1)
+    Limit(20, 1)
 
 // 获取当前分页的内容
-list := make([]*User, 0, 10);
-    builder.QueryObject(true, &builder);
+list := make([]*User, 0, 10)
+_, err := builder.QueryObject(true, &list)
 
 // 查询符合以上条件的所有记录数
 builder.Count("count(*) AS cnt")
-    count, err := builder.QueryInt("cnt")
+count, err := builder.QueryInt("cnt")
 
 // 也支持 case 作为 count 内容
 builder.Count("count(CASE WHEN age>18 THEN age ELSE NULL END) AS cnt")
-	count, err := builder.QueryInt("cnt")
+count, err = builder.QueryInt("cnt")
 ```

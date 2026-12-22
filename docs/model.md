@@ -10,9 +10,9 @@ type User struct {
     Last     *Last          `orm:"name(last);len(-1);default(192.168.1.1,2019-07-29T17:11:01)"`
 }
 
-func(u *User) TableName() string { return "users" }
+func (u *User) TableName() string { return "users" }
 
-func(u *User) ApplyModel(m*core.Model) error {
+func (u *User) ApplyModel(m *core.Model) error {
     m.Options["mysql_charset"] = []string{"utf8"}
     return m.NewCheck("id_great_zero", "id>0")
 }
@@ -64,7 +64,7 @@ NOTE:字符串类型必须指定长度，若长度过大或是将长度设置了
 
 普通的关键字索引，同 unique 一样会将名称相同的索引定义为一个联合索引。
 
-#### occ(true|false)
+#### occ
 
 当前列作为乐观锁字段。
 
@@ -115,20 +115,20 @@ type User struct {
 }
 
 // 每次插入数据，都将 created 和 modified 设置为当前时间
-func(u *User) BeforeCreate() error {
+func (u *User) BeforeInsert() error {
     u.Created = time.Now()
     u.Modified = u.Created
     return nil
 }
 
 // 每次更新前，都修改 modified 的值为当前时间
-func(u *User) BeforeUpdate() error {
+func (u *User) BeforeUpdate() error {
     u.Modified = time.Now()
     return nil
 }
 
 // 如果不存在头像信息，则给定一个默认图片地址
-func(u *User) AfterFetch() error {
+func (u *User) AfterFetch() error {
     if u.Avatar == "" {
         u.Avatar = "/assets/default-avatar.png"
     }
