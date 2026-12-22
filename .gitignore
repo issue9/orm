@@ -15,6 +15,9 @@ coverage.txt
 .DS_Store
 
 # ide
-.idea
-.vscode
+.idea/
+.vscode/
 *.swp
+
+# ai
+.workbuddy/

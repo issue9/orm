@@ -267,7 +267,7 @@ func TestTx_Save(t *testing.T) {
 		tx, err = t.DB.Begin()
 		t.NotError(err).NotNil(tx)
 		lastid, isnew, err = t.DB.Save(&Group{ID: sql.NullInt64{Valid: true, Int64: 2}, Name: "save"})
-		a.Error(err)
+		a.Error(err).NotError(tx.Rollback())
 
 		// insert
 		tx, err = t.DB.Begin()
