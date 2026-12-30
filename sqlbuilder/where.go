@@ -41,16 +41,40 @@ func (stmt *WhereStmt) Reset() {
 	stmt.args = stmt.args[:0]
 }
 
-// SQL 生成 SQL 语句和对应的参数返回
-func (stmt *WhereStmt) SQL() (string, []any, error) {
-	cnt := 0
-	bs := stmt.builder.Bytes()
-	for _, c := range bs {
-		if c == '?' || c == '@' {
+// isEmpty 当前条件是否为空（不含任何表达式或子组）
+func (stmt *WhereStmt) isEmpty() bool {
+	return stmt.builder.Len() == 0 && len(stmt.args) == 0 && len(stmt.andGroups) == 0 && len(stmt.orGroups) == 0
+}
+
+// countPlaceholders 统计 SQL 片段中的 ? / @ 占位符，忽略引号字符串内的字符。
+// 用于避免 email='a@b.com'、LIKE '%?%' 这类字面量被误判为占位符（#12）。
+func countPlaceholders(s string) int {
+	var cnt int
+	inSingle, inDouble := false, false
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch {
+		case c == 39 && !inDouble: // '''
+			// SQL 中 '' 表示转义的单引号
+			if inSingle && i+1 < len(s) && s[i+1] == 39 {
+				i++
+				continue
+			}
+			inSingle = !inSingle
+		case c == '"' && !inSingle:
+			inDouble = !inDouble
+		case inSingle || inDouble:
+			continue
+		case c == '?' || c == '@':
 			cnt++
 		}
 	}
+	return cnt
+}
 
+// SQL 生成 SQL 语句和对应的参数返回
+func (stmt *WhereStmt) SQL() (string, []any, error) {
+	cnt := countPlaceholders(stmt.builder.String())
 	if cnt != len(stmt.args) {
 		return "", nil, SyntaxError("WHERE", "列与值不匹配")
 	}

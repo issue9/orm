@@ -32,27 +32,55 @@ func fillArgs(query string, args []any) (string, error) {
 		if !found {
 			return fmt.Errorf("不存在该名称的参数:%s", name)
 		}
-		builder.Quote(fmt.Sprint(v), '\'', '\'')
+		builder.Quote(fmt.Sprint(v), 39, 39) // '''
 		return nil
 	}
 
 	builder := core.NewBuilder("")
 	var index int
 	start := -1
-	for i, c := range query {
+	inSingle, inDouble := false, false
+	runes := []rune(query)
+	for i := 0; i < len(runes); i++ {
+		c := runes[i]
+
+		// 引号内的内容原样输出，避免把字面量里的 @ / ? 当成占位符（#12）
+		if start == -1 {
+			if c == 39 && !inDouble { // '''
+				if inSingle && i+1 < len(runes) && runes[i+1] == 39 {
+					builder.WRunes(c, runes[i+1])
+					i++
+					continue
+				}
+				inSingle = !inSingle
+				builder.WRunes(c)
+				continue
+			}
+			if c == '"' && !inSingle {
+				inDouble = !inDouble
+				builder.WRunes(c)
+				continue
+			}
+			if inSingle || inDouble {
+				builder.WRunes(c)
+				continue
+			}
+		}
+
 		switch {
-		case c == '@':
+		case c == '@' && start == -1:
 			start = i + 1
 		case start != -1 && !unicode.IsLetter(c):
-			if err := w(builder, query[start:i]); err != nil {
+			if err := w(builder, string(runes[start:i])); err != nil {
 				return "", err
 			}
-			builder.WRunes(c) // 当前的字符不能丢
 			start = -1
 			index++
+			// 重新处理当前字符（可能是引号或普通字符）
+			i--
 		case start == -1:
 			if c == '?' {
-				builder.Quote(fmt.Sprint(args[index]), '\'', '\'')
+				builder.Quote(fmt.Sprint(args[index]), 39, 39) // '''
 				index++
 			} else {
 				builder.WRunes(c)
@@ -61,7 +89,7 @@ func fillArgs(query string, args []any) (string, error) {
 	}
 
 	if start > -1 {
-		if err := w(builder, query[start:]); err != nil {
+		if err := w(builder, string(runes[start:])); err != nil {
 			return "", err
 		}
 	}

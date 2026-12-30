@@ -160,7 +160,11 @@ func (stmt *UpdateStmt) getWhereSQL() (string, []any, error) {
 	}
 
 	w := Where()
-	w.appendGroup(true, stmt.WhereStmt())
+	base := stmt.WhereStmt()
+	// 空条件组会生成 "()"，导致仅 OCC 时出现 "WHERE () AND (...)"（#12）
+	if !base.isEmpty() {
+		w.appendGroup(true, base)
+	}
 
 	if named, ok := stmt.occValue.(sql.NamedArg); ok && named.Name != "" {
 		w.AndGroup(func(occ *WhereStmt) {
