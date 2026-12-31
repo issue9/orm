@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	github.com/go-sql-driver/mysql v1.11.0
-	github.com/issue9/assert/v6 v6.0.1
+	github.com/issue9/assert/v6 v6.0.2
 	github.com/issue9/conv v1.5.0
 	github.com/issue9/sliceutil v0.19.0
 	github.com/lib/pq v1.12.3
