@@ -49,12 +49,12 @@ func (stmt *DeleteStmt) SQL() (string, []any, error) {
 		return "", nil, err
 	}
 
-	q := core.NewBuilder("DELETE FROM ").
-		QuoteKey(stmt.table).
-		WString(" WHERE ").
-		WString(query).
-		String()
-	return q, args, nil
+	b := core.NewBuilder("DELETE FROM ").QuoteKey(stmt.table)
+	if query != "" {
+		// 无条件时不要生成非法的 "WHERE "（#12）
+		b.WString(" WHERE ").WString(query)
+	}
+	return b.String(), args, nil
 }
 
 // Reset 重置语句
