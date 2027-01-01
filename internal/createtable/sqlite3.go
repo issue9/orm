@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2026 caixw
+// SPDX-FileCopyrightText: 2014-2027 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -6,8 +6,9 @@ package createtable
 
 import (
 	"errors"
-	"fmt"
 	"strings"
+
+	"github.com/issue9/localeutil"
 
 	"github.com/issue9/orm/v6/core"
 )
@@ -84,7 +85,7 @@ func parseSqlite3CreateTable(table *Sqlite3Table, tableName string, engine core.
 	for _, line := range lines {
 		index := strings.IndexByte(line, ' ')
 		if index <= 0 {
-			return fmt.Errorf("语法错误:%s", line)
+			return localeutil.Error("syntax error: %s", line)
 		}
 		first := line[:index]
 
@@ -92,7 +93,7 @@ func parseSqlite3CreateTable(table *Sqlite3Table, tableName string, engine core.
 		case "CONSTRAINT": // 约束
 			words := fields(line[index+1:])
 			if len(words) < 2 {
-				return fmt.Errorf("语法错误:%s", line)
+				return localeutil.Error("syntax error: %s", line)
 			}
 
 			cont := &Sqlite3Constraint{SQL: line}
@@ -106,7 +107,7 @@ func parseSqlite3CreateTable(table *Sqlite3Table, tableName string, engine core.
 			case "FOREIGN":
 				cont.Type = core.ConstraintFK
 			default:
-				return fmt.Errorf("未知的约束名：%s", line)
+				return localeutil.Error("unknown constraint type %s", line)
 			}
 
 			table.Constraints[words[0]] = cont

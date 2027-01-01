@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2026 caixw
+// SPDX-FileCopyrightText: 2014-2027 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -6,17 +6,18 @@
 package model
 
 import (
-	"fmt"
 	"reflect"
 	"strings"
 	"unicode"
+
+	"github.com/issue9/localeutil"
 
 	"github.com/issue9/orm/v6/core"
 	"github.com/issue9/orm/v6/fetch"
 )
 
-func propertyError(field, name, message string) error {
-	return fmt.Errorf("%s 的 %s 属性发生以下错误: %s", field, name, message)
+func propertyError(model, field, message string) error {
+	return localeutil.Error("model %[1]s property %[2]s has error: %[3]s", model, field, message)
 }
 
 // New 从一个 obj 声明 [core.Model] 实例
@@ -29,7 +30,7 @@ func (ms *Models) New(obj core.TableNamer) (*core.Model, error) {
 	}
 
 	if rtype.Kind() != reflect.Struct {
-		return nil, fetch.ErrUnsupportedKind()
+		return nil, fetch.ErrUnsupportedKind(rtype.Kind())
 	}
 
 	if m, found := ms.models.Load(rtype); found {

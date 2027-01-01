@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2026 caixw
+// SPDX-FileCopyrightText: 2014-2027 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -16,6 +16,7 @@ import (
 	"time"
 
 	xm "github.com/go-sql-driver/mysql"
+	"github.com/issue9/localeutil"
 
 	"github.com/issue9/orm/v6/core"
 	"github.com/issue9/orm/v6/internal/msgs"
@@ -80,7 +81,7 @@ func (m *mysql) CreateTableOptionsSQL(w *core.Builder, options map[string][]stri
 		w.WBytes(' ')
 		m.innoDB = strings.ToLower(engine) == "innodb"
 	} else if len(options[mysqlEngine]) > 0 {
-		return errors.New("无效的属性值：" + mysqlCharset)
+		return localeutil.Error("invalid db options %s", mysqlCharset)
 	}
 
 	if len(options[mysqlCharset]) == 1 {
@@ -88,7 +89,7 @@ func (m *mysql) CreateTableOptionsSQL(w *core.Builder, options map[string][]stri
 		w.WString(options[mysqlCharset][0])
 		w.WBytes(' ')
 	} else if len(options[mysqlCharset]) > 0 {
-		return errors.New("无效的属性值：" + mysqlCharset)
+		return localeutil.Error("invalid db options %s", mysqlCharset)
 	}
 
 	return nil
@@ -212,7 +213,7 @@ func (m *mysql) SQLType(col *core.Column) (string, error) {
 		}
 		return m.buildType("DATETIME", col, false, 1)
 	default:
-		return "", errUncovert(col)
+		return "", errUnsupportedPrimitiveType(col)
 	}
 }
 

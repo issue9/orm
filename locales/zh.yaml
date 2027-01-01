@@ -6,18 +6,42 @@ messages:
 - key: 'The statement contains an illegal string: $'
   message:
     msg: 语句中包含非法的字符串：$
-- key: ai column %s must be zero
+- key: The time precision for column %s must be between 0 and 6
   message:
-    msg: 自增列 %s 只能是零值
+    msg: 列 %s 时间精度只能介于 [0,6] 之间
+- key: ai and pi are all empty, unable to generate sql statement for %s.
+  message:
+    msg: 自增和主键都为空，无法为 %s 生成 SQL 语句。
+- key: ai can not has default
+  message:
+    msg: 自增列不能同时拥有默认值
+- key: ai can not has nullable
+  message:
+    msg: 自增列不能同时为 NULL
 - key: ai pk conflict
   message:
     msg: 自增和主键不能同时存在
+- key: argument col can not be nil
+  message:
+    msg: 参数 col 不能为 nil
 - key: can not delete in view
   message:
     msg: 不能在视图中进行删除操作
+- key: column %s already exists
+  message:
+    msg: 已经存在名为 %s 的列
+- key: column %s miss length
+  message:
+    msg: 列 %s 缺失长度信息
+- key: column %s must be has default or nullable
+  message:
+    msg: 列 %s 必须设置默认值或是 NULLABLE 属性
 - key: column %s must be number
   message:
     msg: 列 %s 的类型必须为数值型
+- key: column must has a name
+  message:
+    msg: 列必须要有一个名称
 - key: column type invalid
   message:
     msg: 无效的列类型
@@ -36,6 +60,9 @@ messages:
 - key: duplicate column name
   message:
     msg: 存在重复的列名
+- key: 'field %s convert error: %s'
+  message:
+    msg: 字段 %s 转换时出错：%s
 - key: fk constraint %s columns is empty
   message:
     msg: 外键约束 %s 的列为空
@@ -45,18 +72,48 @@ messages:
 - key: fk constraint is empty
   message:
     msg: 外键约束为空
+- key: has same name field %s
+  message:
+    msg: has same name field %s
 - key: index constraint is empty
   message:
     msg: 索引约束为空
 - key: invalid constraint type, it has been set to a different constraint type.
   message:
     msg: 无效的约束类型，已经被设置为其它约束类型。
+- key: invalid db options %s
+  message:
+    msg: 无效的数据库选项 %s
 - key: invalid model type
   message:
     msg: 无效的模型类别
+- key: model %[1]s ai column %[2]s must be zero
+  message:
+    msg: 模型 %[1]s 的自增列 %[2]s 必须为空值
+- key: model %[1]s field %[2]s is invalid
+  message:
+    msg: 模型 %[1]s 的字段 %[2]s 是无效的
+- key: 'model %[1]s property %[2]s has error: %[3]s'
+  message:
+    msg: 模型 %[1]s 的属性 %[2]s 发生了以下错误 %[3]s
+- key: model %s ai column must be not nil
+  message:
+    msg: 模型 %s 必须包含自增列
+- key: model %s is view, can not be add data.
+  message:
+    msg: 模型 %s 为视图，不能添加数据。
+- key: model %s is view, can not be delete data.
+  message:
+    msg: 模型 %s 为视图，不能删除数据。
+- key: model %s is view, can not be update data.
+  message:
+    msg: 模型 %s 为视图，不能更新数据。
 - key: multiple rows statements can not get last id
   message:
     msg: 多行插入语句不支持获取 last id
+- key: no `CREATE TABLE` data found for %s
+  message:
+    msg: 未找到任何与 %s 相关的 `CREATE TABLE`` 数据
 - key: no data
   message:
     msg: 没有数据
@@ -81,6 +138,9 @@ messages:
 - key: occurred error %[1]s while build sql statement %[2]s
   message:
     msg: 在构建 %[2]s 语句时存在以下错误 %[1]s
+- key: parameter %s does not exist in the prepare
+  message:
+    msg: 参数 %s 并不存在于预编译内容中
 - key: pk %s already exists
   message:
     msg: 主键 %s 已经存在
@@ -90,12 +150,33 @@ messages:
 - key: rows types must be same
   message:
     msg: 行的类型必须是相同的
+- key: single primary key constraint %s can not be assigned a default value
+  message:
+    msg: 单一主键约束的列 %s 不能为同时设置为默认值
+- key: 'syntax error: %s'
+  message:
+    msg: '语法错误: %s'
 - key: table name cannot be set more than once
   message:
     msg: 表名不能重复设置
+- key: the %d-th parameter is not of type sql.NamedArg
+  message:
+    msg: 第 %d 个参数并非是 sql.NamedArg 类型
+- key: the Column, RefColName, and RefTableName for foreign key %s cannot be empty
+  message:
+    msg: 外键约束 %s 的 Column、RefColName 和 RefTableName 都不能为空
+- key: the length of column %s must be great than 0
+  message:
+    msg: 列 %s 的长度必须大于零
+- key: the length of column %s must be great than 0 or equal -1
+  message:
+    msg: 列 %s 的长度必须大于零或是等于 -1
 - key: the number of columns is not equal in union select
   message:
     msg: union select 语句中列的数量各不相同
+- key: the number of parameter args %d does not match the number of stmt.orders %d
+  message:
+    msg: 给定的参数数量 %d 与预编译的参数数量 %d 不相等
 - key: unique constraint is empty
   message:
     msg: 唯一约束为空
@@ -105,6 +186,9 @@ messages:
 - key: unknown constraint type %d
   message:
     msg: 未知道的约束类型 %d
+- key: unknown constraint type %s
+  message:
+    msg: unknown constraint type %s
 - key: unset column
   message:
     msg: 未指定列
@@ -120,3 +204,9 @@ messages:
 - key: unset table name
   message:
     msg: 未指定表名
+- key: unsupported kind %s
+  message:
+    msg: 不受支持的 reflect.Kind 类型 %s
+- key: unsupported primitive type for column %s
+  message:
+    msg: 不支持列 %s 的 PrimitiveType 类型

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2027 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -7,9 +7,10 @@ package createtable
 
 import (
 	"errors"
-	"fmt"
 	"strings"
 	"unicode"
+
+	"github.com/issue9/localeutil"
 
 	"github.com/issue9/orm/v6/core"
 )
@@ -67,7 +68,7 @@ func scanCreateTable(engine core.Engine, table, query string, val ...any) error 
 	defer func() { err = errors.Join(err, rows.Close()) }()
 
 	if !rows.Next() {
-		err = fmt.Errorf("未找到任何与 %s 相关的 CREATE TABLE 数据", table)
+		err = localeutil.Error("no `CREATE TABLE` data found for %s", table)
 		return err
 	}
 

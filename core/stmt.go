@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2027 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -9,6 +9,8 @@ import (
 	"database/sql"
 	"fmt"
 	"slices"
+
+	"github.com/issue9/localeutil"
 )
 
 // Stmt 实现自定义的 Stmt 实例
@@ -98,7 +100,7 @@ func (stmt *Stmt) buildArgs(args []any) ([]any, error) {
 	}
 
 	if len(args) != len(stmt.orders) {
-		return nil, fmt.Errorf("给定的参数数量 %d 与预编译的参数数量 %d 不相等", len(args), len(stmt.orders))
+		return nil, localeutil.Error("the number of parameter args %d does not match the number of stmt.orders %d", len(args), len(stmt.orders))
 	}
 
 	ret := make([]any, len(args))
@@ -106,12 +108,12 @@ func (stmt *Stmt) buildArgs(args []any) ([]any, error) {
 	for index, arg := range args {
 		named, ok := arg.(sql.NamedArg)
 		if !ok {
-			return nil, fmt.Errorf("第 %d 个参数并非是 sql.NamedArg 类型", index)
+			return nil, localeutil.Error("the %d-th parameter is not of type sql.NamedArg", index)
 		}
 
 		i, found := stmt.orders[named.Name]
 		if !found {
-			return nil, fmt.Errorf("参数 %s 并不存在于预编译内容中", named.Name)
+			return nil, localeutil.Error("parameter %s does not exist in the prepare", named.Name)
 		}
 		ret[i] = named.Value
 	}

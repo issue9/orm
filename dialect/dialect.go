@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2026 caixw
+// SPDX-FileCopyrightText: 2014-2027 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -7,16 +7,17 @@ package dialect
 
 import (
 	"database/sql"
-	"errors"
 	"fmt"
 	"unicode"
+
+	"github.com/issue9/localeutil"
 
 	"github.com/issue9/orm/v6/core"
 	"github.com/issue9/orm/v6/internal/msgs"
 )
 
 var (
-	errColIsNil = errors.New("参数 col 是个空值")
+	errColIsNil = localeutil.Error("argument col can not be nil")
 
 	datetimeLayouts = []string{
 		"2006-01-02 15:04:05",
@@ -30,15 +31,15 @@ var (
 )
 
 func missLength(col *core.Column) error {
-	return fmt.Errorf("列 %s 缺少长度数据", col.Name)
+	return localeutil.Error("column %s miss length", col.Name)
 }
 
 func invalidTimeFractional(col *core.Column) error {
-	return fmt.Errorf("列 %s 时间精度只能介于 [0,6] 之间", col.Name)
+	return localeutil.Error("The time precision for column %s must be between 0 and 6", col.Name)
 }
 
-func errUncovert(col *core.Column) error {
-	return fmt.Errorf("不支持的列类型: %s", col.Name)
+func errUnsupportedPrimitiveType(col *core.Column) error {
+	return localeutil.Error("unsupported primitive type for column %s", col.Name)
 }
 
 // mysqlLimitSQL mysql 系列数据库分页语法的实现

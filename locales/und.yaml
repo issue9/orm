@@ -4,18 +4,42 @@ messages:
 - key: 'The statement contains an illegal string: $'
   message:
     msg: 'The statement contains an illegal string: $'
-- key: ai column %s must be zero
+- key: The time precision for column %s must be between 0 and 6
   message:
-    msg: ai column %s must be zero
+    msg: The time precision for column %s must be between 0 and 6
+- key: ai and pi are all empty, unable to generate sql statement for %s.
+  message:
+    msg: ai and pi are all empty, unable to generate sql statement for %s.
+- key: ai can not has default
+  message:
+    msg: ai can not has default
+- key: ai can not has nullable
+  message:
+    msg: ai can not has nullable
 - key: ai pk conflict
   message:
     msg: ai pk conflict
+- key: argument col can not be nil
+  message:
+    msg: argument col can not be nil
 - key: can not delete in view
   message:
     msg: can not delete in view
+- key: column %s already exists
+  message:
+    msg: column %s already exists
+- key: column %s miss length
+  message:
+    msg: column %s miss length
+- key: column %s must be has default or nullable
+  message:
+    msg: column %s must be has default or nullable
 - key: column %s must be number
   message:
     msg: column %s must be number
+- key: column must has a name
+  message:
+    msg: column must has a name
 - key: column type invalid
   message:
     msg: column type invalid
@@ -34,6 +58,9 @@ messages:
 - key: duplicate column name
   message:
     msg: duplicate column name
+- key: 'field %s convert error: %s'
+  message:
+    msg: 'field %s convert error: %s'
 - key: fk constraint %s columns is empty
   message:
     msg: fk constraint %s columns is empty
@@ -43,18 +70,48 @@ messages:
 - key: fk constraint is empty
   message:
     msg: fk constraint is empty
+- key: has same name field %s
+  message:
+    msg: has same name field %s
 - key: index constraint is empty
   message:
     msg: index constraint is empty
 - key: invalid constraint type, it has been set to a different constraint type.
   message:
     msg: invalid constraint type, it has been set to a different constraint type.
+- key: invalid db options %s
+  message:
+    msg: invalid db options %s
 - key: invalid model type
   message:
     msg: invalid model type
+- key: model %[1]s ai column %[2]s must be zero
+  message:
+    msg: model %[1]s ai column %[2]s must be zero
+- key: model %[1]s field %[2]s is invalid
+  message:
+    msg: model %[1]s field %[2]s is invalid
+- key: 'model %[1]s property %[2]s has error: %[3]s'
+  message:
+    msg: 'model %[1]s property %[2]s has error: %[3]s'
+- key: model %s ai column must be not nil
+  message:
+    msg: model %s ai column must be not nil
+- key: model %s is view, can not be add data.
+  message:
+    msg: model %s is view, can not be add data.
+- key: model %s is view, can not be delete data.
+  message:
+    msg: model %s is view, can not be delete data.
+- key: model %s is view, can not be update data.
+  message:
+    msg: model %s is view, can not be update data.
 - key: multiple rows statements can not get last id
   message:
     msg: multiple rows statements can not get last id
+- key: no `CREATE TABLE` data found for %s
+  message:
+    msg: no `CREATE TABLE` data found for %s
 - key: no data
   message:
     msg: no data
@@ -79,6 +136,9 @@ messages:
 - key: occurred error %[1]s while build sql statement %[2]s
   message:
     msg: occurred error %[1]s while build sql statement %[2]s
+- key: parameter %s does not exist in the prepare
+  message:
+    msg: parameter %s does not exist in the prepare
 - key: pk %s already exists
   message:
     msg: pk %s already exists
@@ -88,12 +148,34 @@ messages:
 - key: rows types must be same
   message:
     msg: rows types must be same
+- key: single primary key constraint %s can not be assigned a default value
+  message:
+    msg: single primary key constraint %s can not be assigned a default value
+- key: 'syntax error: %s'
+  message:
+    msg: 'syntax error: %s'
 - key: table name cannot be set more than once
   message:
     msg: table name cannot be set more than once
+- key: the %d-th parameter is not of type sql.NamedArg
+  message:
+    msg: the %d-th parameter is not of type sql.NamedArg
+- key: the Column, RefColName, and RefTableName for foreign key %s cannot be empty
+  message:
+    msg: the Column, RefColName, and RefTableName for foreign key %s cannot be empty
+- key: the length of column %s must be great than 0
+  message:
+    msg: the length of column %s must be great than 0
+- key: the length of column %s must be great than 0 or equal -1
+  message:
+    msg: the length of column %s must be great than 0 or equal -1
 - key: the number of columns is not equal in union select
   message:
     msg: the number of columns is not equal in union select
+- key: the number of parameter args %d does not match the number of stmt.orders %d
+  message:
+    msg: the number of parameter args %d does not match the number of stmt.orders
+      %d
 - key: unique constraint is empty
   message:
     msg: unique constraint is empty
@@ -103,6 +185,9 @@ messages:
 - key: unknown constraint type %d
   message:
     msg: unknown constraint type %d
+- key: unknown constraint type %s
+  message:
+    msg: unknown constraint type %s
 - key: unset column
   message:
     msg: unset column
@@ -118,3 +203,9 @@ messages:
 - key: unset table name
   message:
     msg: unset table name
+- key: unsupported kind %s
+  message:
+    msg: unsupported kind %s
+- key: unsupported primitive type for column %s
+  message:
+    msg: unsupported primitive type for column %s

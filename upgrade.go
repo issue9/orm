@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2027 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -6,7 +6,8 @@ package orm
 
 import (
 	"errors"
-	"fmt"
+
+	"github.com/issue9/localeutil"
 
 	"github.com/issue9/orm/v6/core"
 	"github.com/issue9/orm/v6/sqlbuilder"
@@ -85,7 +86,7 @@ func (u *Upgrader) AddColumn(name ...string) *Upgrader {
 		}
 
 		if !col.HasDefault && !col.Nullable {
-			u.err = fmt.Errorf("新增列 %s 必须指定默认值或是 Nullable 属性", col.Name)
+			u.err = localeutil.Error("column %s must be has default or nullable", col.Name)
 			return u
 		}
 

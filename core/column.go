@@ -1,12 +1,10 @@
-// SPDX-FileCopyrightText: 2014-2026 caixw
+// SPDX-FileCopyrightText: 2014-2027 caixw
 //
 // SPDX-License-Identifier: MIT
 
 package core
 
 import (
-	"errors"
-	"fmt"
 	"slices"
 
 	"github.com/issue9/localeutil"
@@ -56,21 +54,21 @@ func (c *Column) Clone() *Column {
 // Check 检测 [Column] 内容是否合法
 func (c *Column) Check() error {
 	if c.AI && c.HasDefault {
-		return fmt.Errorf("AutoIncrement 列 %s 不能同时包含默认值", c.Name)
+		return localeutil.Error("ai can not has default")
 	}
 
 	if c.AI && c.Nullable {
-		return fmt.Errorf("AutoIncrement 列 %s 不能同时带 NULL 约束", c.Name)
+		return localeutil.Error("ai can not has nullable")
 	}
 
 	if c.PrimitiveType == String || c.PrimitiveType == Bytes {
 		if len(c.Length) > 0 && (c.Length[0] < -1 || c.Length[0] == 0) {
-			return fmt.Errorf("列 %s 的长度只能是 -1 或是 >0", c.Name)
+			return localeutil.Error("the length of column %s must be great than 0 or equal -1", c.Name)
 		}
 	} else {
 		for _, v := range c.Length {
 			if v < 0 {
-				return fmt.Errorf("列 %s 的长度不能小于 0", c.Name)
+				return localeutil.Error("the length of column %s must be great than 0", c.Name)
 			}
 		}
 	}
@@ -94,11 +92,11 @@ func (m *Model) AddColumns(col ...*Column) error {
 // 按添加顺序确定位置，越早添加的越在前。
 func (m *Model) AddColumn(col *Column) error {
 	if col.Name == "" {
-		return errors.New("列必须存在名称")
+		return localeutil.Error("column must has a name")
 	}
 
 	if m.FindColumn(col.Name) != nil {
-		return fmt.Errorf("列 %s 已经存在", col.Name)
+		return localeutil.Error("column %s already exists", col.Name)
 	}
 
 	m.Columns = append(m.Columns, col)

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2026 caixw
+// SPDX-FileCopyrightText: 2014-2027 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -198,7 +198,7 @@ func (p *postgres) SQLType(col *core.Column) (string, error) {
 		}
 		return p.buildType("TIMESTAMP", col, 1)
 	default:
-		return "", errUncovert(col)
+		return "", errUnsupportedPrimitiveType(col)
 	}
 }
 

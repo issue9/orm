@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2026 caixw
+// SPDX-FileCopyrightText: 2014-2027 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -6,11 +6,10 @@ package fetch
 
 import (
 	"database/sql"
-	"errors"
-	"fmt"
 	"reflect"
 
 	"github.com/issue9/conv"
+	"github.com/issue9/localeutil"
 
 	"github.com/issue9/orm/v6/core"
 	t "github.com/issue9/orm/v6/internal/tags"
@@ -21,14 +20,12 @@ type AfterFetcher interface {
 	AfterFetch() error
 }
 
-var errUnsupportedKind = errors.New("不支持的 Kind 类型")
-
 // ErrUnsupportedKind 表示当前功能对数据的 Kind 值有特殊需求
-func ErrUnsupportedKind() error { return errUnsupportedKind }
+func ErrUnsupportedKind(k reflect.Kind) error { return localeutil.Error("unsupported kind %s") }
 
 // 输出无法转换时的字段信息
 func convertError(field string, message error) error {
-	return fmt.Errorf("字段 %s 转换出错：%w", field, message)
+	return localeutil.Error("field %s convert error: %s", field, message)
 }
 
 // Object 将 rows 中的数据导出到 obj 中
@@ -75,12 +72,12 @@ func Object(strict bool, rows *sql.Rows, obj any) (int, error) {
 		case reflect.Struct: // 结构指针，只能导出一个
 			return fetchOnceObj(strict, elem, rows)
 		default:
-			return 0, ErrUnsupportedKind()
+			return 0, ErrUnsupportedKind(val.Kind())
 		}
 	case reflect.Slice: // slice 只能按其大小导出。
 		return fetchObjToFixedSlice(strict, val, rows)
 	default:
-		return 0, ErrUnsupportedKind()
+		return 0, ErrUnsupportedKind(val.Kind())
 	}
 }
 
@@ -90,7 +87,7 @@ func Object(strict bool, rows *sql.Rows, obj any) (int, error) {
 func parseObject(v reflect.Value, ret *map[string]reflect.Value) error {
 	v = getRealValue(v)
 	if v.Kind() != reflect.Struct {
-		return ErrUnsupportedKind()
+		return ErrUnsupportedKind(v.Kind())
 	}
 
 	vt := v.Type()
@@ -123,7 +120,7 @@ func parseObject(v reflect.Value, ret *map[string]reflect.Value) error {
 				(*ret)[name+"."+subName] = val
 			}
 		} else if _, found := (*ret)[name]; found {
-			return fmt.Errorf("已存在相同名字的字段 %s", name)
+			return localeutil.Error("has same name field %s", name)
 		} else {
 			(*ret)[name] = vf2
 		}
@@ -258,7 +255,7 @@ func fetchObjToFixedSlice(strict bool, val reflect.Value, rows *sql.Rows) (int, 
 		itemType = itemType.Elem()
 	}
 	if itemType.Kind() != reflect.Struct {
-		return 0, ErrUnsupportedKind()
+		return 0, ErrUnsupportedKind(itemType.Kind())
 	}
 
 	cols, err := rows.Columns()
@@ -290,7 +287,7 @@ func fetchObjToFixedSliceNoStrict(val reflect.Value, rows *sql.Rows) (int, error
 		itemType = itemType.Elem()
 	}
 	if itemType.Kind() != reflect.Struct {
-		return 0, ErrUnsupportedKind()
+		return 0, ErrUnsupportedKind(itemType.Kind())
 	}
 
 	// 先导出数据到 map 中
@@ -340,7 +337,7 @@ func fetchObjToSlice(strict bool, val reflect.Value, rows *sql.Rows) (int, error
 		itemType = itemType.Elem()
 	}
 	if itemType.Kind() != reflect.Struct {
-		return 0, ErrUnsupportedKind()
+		return 0, ErrUnsupportedKind(itemType.Kind())
 	}
 
 	cols, err := rows.Columns()
@@ -382,7 +379,7 @@ func fetchObjToSliceNoStrict(val reflect.Value, rows *sql.Rows) (int, error) {
 		itemType = itemType.Elem()
 	}
 	if itemType.Kind() != reflect.Struct {
-		return 0, ErrUnsupportedKind()
+		return 0, ErrUnsupportedKind(itemType.Kind())
 	}
 
 	// 先导出数据到 map 中

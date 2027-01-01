@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2026 caixw
+// SPDX-FileCopyrightText: 2014-2027 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -7,8 +7,6 @@ package orm
 import (
 	"context"
 	"database/sql"
-	"errors"
-	"fmt"
 	"reflect"
 	"slices"
 
@@ -18,11 +16,6 @@ import (
 	"github.com/issue9/orm/v6/internal/msgs"
 	"github.com/issue9/orm/v6/sqlbuilder"
 )
-
-// ErrNeedAutoIncrementColumn 缺少必要的自增列
-//
-// 当以 LastInsertID 的方式插入一条没有 AI 列的对象时，会返回此错误。
-var ErrNeedAutoIncrementColumn = errors.New("必须存在自增列")
 
 func (db *DB) newModel(obj TableNamer) (*core.Model, error) { return db.models.New(obj) }
 
@@ -80,7 +73,8 @@ func where(ws *sqlbuilder.WhereStmt, m *core.Model, rval reflect.Value) error {
 
 RET:
 	if len(keys) == 0 || len(vals) == 0 {
-		return fmt.Errorf("可作为唯一条件的自增、主键和唯一约束都为空值，无法为 %s 生成查询条件", m.Name)
+		msg := localeutil.Phrase("ai and pi are all empty, unable to generate sql statement for %s.", m.Name)
+		return msgs.NewBuildSQLError("WHERE", msg)
 	}
 
 	for index, key := range keys {
@@ -176,7 +170,7 @@ func truncate(ctx context.Context, e Engine, v TableNamer) error {
 	}
 
 	if m.Type == core.View {
-		return fmt.Errorf("模型 %s 的类型是视图，无法从其中删除数据", m.Name)
+		return msgs.NewBuildSQLError("TRUNCATE", localeutil.Phrase("model %s is view, can not be delete data.", m.Name))
 	}
 
 	stmt := e.SQLBuilder().TruncateTable()
@@ -210,11 +204,11 @@ func lastInsertID(ctx context.Context, e Engine, v TableNamer) (int64, error) {
 	}
 
 	if m.Type == core.View {
-		return 0, fmt.Errorf("模型 %s 的类型是视图，无法添中数据", m.Name)
+		return 0, msgs.NewBuildSQLError("INSERT", localeutil.Phrase("model %s is view, can not be add data.", m.Name))
 	}
 
 	if m.AutoIncrement == nil {
-		return 0, ErrNeedAutoIncrementColumn
+		return 0, msgs.NewBuildSQLError("INSERT", localeutil.Phrase("model %s ai column must be not nil", m.Name))
 	}
 
 	if obj, ok := v.(BeforeInserter); ok {
@@ -227,11 +221,11 @@ func lastInsertID(ctx context.Context, e Engine, v TableNamer) (int64, error) {
 	for _, col := range m.Columns {
 		field := rval.FieldByName(col.GoName)
 		if !field.IsValid() {
-			return 0, fmt.Errorf("未找到该名称 %s 的值", col.GoName)
+			return 0, msgs.NewBuildSQLError("INSERT", localeutil.Phrase("model %[1]s field %[2]s is invalid", m.Name, col.GoName))
 		}
 
 		if col.AI && !field.IsZero() {
-			return 0, msgs.NewBuildSQLError("INSERT", localeutil.Phrase("ai column %s must be zero", col.Name))
+			return 0, msgs.NewBuildSQLError("INSERT", localeutil.Phrase("model %[1]s ai column %[2]s must be zero", col.Name))
 		}
 
 		// 自增或是含有默认值的零值列。
@@ -252,7 +246,7 @@ func insert(ctx context.Context, e Engine, v TableNamer) (sql.Result, error) {
 	}
 
 	if m.Type == core.View {
-		return nil, fmt.Errorf("模型 %s 的类型是视图，无法添中数据", m.Name)
+		return nil, msgs.NewBuildSQLError("INSERT", localeutil.Phrase("model %s is view, can not be add data.", m.Name))
 	}
 
 	if obj, ok := v.(BeforeInserter); ok {
@@ -265,11 +259,11 @@ func insert(ctx context.Context, e Engine, v TableNamer) (sql.Result, error) {
 	for _, col := range m.Columns {
 		field := rval.FieldByName(col.GoName)
 		if !field.IsValid() {
-			return nil, fmt.Errorf("未找到该名称 %s 的值", col.GoName)
+			return nil, msgs.NewBuildSQLError("INSERT", localeutil.Phrase("model %[1]s field %[2]s is invalid", m.Name, col.GoName))
 		}
 
 		if col.AI && !field.IsZero() {
-			return nil, msgs.NewBuildSQLError("INSERT", localeutil.Phrase("ai column %s must be zero", col.Name))
+			return nil, msgs.NewBuildSQLError("INSERT", localeutil.Phrase("model %[1]s ai column %[2]s must be zero", col.Name))
 		}
 
 		// 自增或是含有默认值的零值列。
@@ -313,7 +307,7 @@ func forUpdate(ctx context.Context, tx *Tx, v TableNamer) error {
 	}
 
 	if m.Type == core.View {
-		return fmt.Errorf("模型 %s 的类型是视图，无法更新其数据", m.Name)
+		return msgs.NewBuildSQLError("FOR UPDATE", localeutil.Phrase("model %s is view, can not be update data.", m.Name))
 	}
 
 	if obj, ok := v.(BeforeUpdater); ok {
@@ -367,7 +361,7 @@ func getUpdateColumns(e Engine, v TableNamer, stmt *sqlbuilder.UpdateStmt, cols 
 		return nil, reflect.Value{}, err
 	}
 	if m.Type == core.View {
-		return nil, reflect.Value{}, fmt.Errorf("模型 %s 的类型是视图，无法更新其数据", m.Name)
+		return nil, reflect.Value{}, msgs.NewBuildSQLError("UPDATE", localeutil.Phrase("model %s is view, can not be update data.", m.Name))
 	}
 
 	if obj, ok := v.(BeforeUpdater); ok {
@@ -380,7 +374,7 @@ func getUpdateColumns(e Engine, v TableNamer, stmt *sqlbuilder.UpdateStmt, cols 
 	for _, col := range m.Columns {
 		field := rval.FieldByName(col.GoName)
 		if !field.IsValid() {
-			return nil, reflect.Value{}, fmt.Errorf("未找到该名称 %s 的值", col.GoName)
+			return nil, reflect.Value{}, msgs.NewBuildSQLError("UPDATE", localeutil.Phrase("model %[1]s field %[2]s is invalid", m.Name, col.GoName))
 		}
 
 		if m.OCC == col { // 乐观锁
@@ -408,7 +402,7 @@ func del(ctx context.Context, e Engine, v TableNamer) (sql.Result, error) {
 	}
 
 	if m.Type == core.View {
-		return nil, fmt.Errorf("模型 %s 的类型是视图，无法从其中删除数据", m.Name)
+		return nil, msgs.NewBuildSQLError("UPDATE", localeutil.Phrase("model %s is view, can not be delete data.", m.Name))
 	}
 
 	stmt := e.SQLBuilder().Delete().Table(m.Name)
@@ -448,7 +442,7 @@ func buildInsertManySQL(e Engine, v ...TableNamer) (*sqlbuilder.InsertStmt, erro
 			for _, col := range m.Columns {
 				field := irval.FieldByName(col.GoName)
 				if !field.IsValid() {
-					return nil, fmt.Errorf("未找到该名称 %s 的值", col.GoName)
+					return nil, msgs.NewBuildSQLError("INSERT", localeutil.Phrase("model %[1]s field %[2]s is invalid", m.Name, col.GoName))
 				}
 
 				// 在为零值的情况下，若该列是 AI 或是有默认值，则过滤掉。无论该零值是否为手动设置的。
@@ -473,7 +467,7 @@ func buildInsertManySQL(e Engine, v ...TableNamer) (*sqlbuilder.InsertStmt, erro
 
 				field := irval.FieldByName(col.GoName)
 				if !field.IsValid() {
-					return nil, fmt.Errorf("未找到该名称 %s 的值", col.GoName)
+					return nil, msgs.NewBuildSQLError("INSERT", localeutil.Phrase("model %[1]s field %[2]s is invalid", m.Name, col.GoName))
 				}
 
 				vals = append(vals, field.Interface())

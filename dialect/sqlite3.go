@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2026 caixw
+// SPDX-FileCopyrightText: 2014-2027 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -278,7 +278,7 @@ func (s *sqlite3) SQLType(col *core.Column) (string, error) {
 	case core.Time:
 		return s.buildType("DATETIME", col)
 	default:
-		return "", errUncovert(col)
+		return "", errUnsupportedPrimitiveType(col)
 	}
 }
 

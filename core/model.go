@@ -1,11 +1,10 @@
-// SPDX-FileCopyrightText: 2014-2026 caixw
+// SPDX-FileCopyrightText: 2014-2027 caixw
 //
 // SPDX-License-Identifier: MIT
 
 package core
 
 import (
-	"fmt"
 	"reflect"
 	"slices"
 
@@ -276,7 +275,7 @@ func (m *Model) NewCheck(name string, expr string) error {
 // NewForeignKey 添加新的外键
 func (m *Model) NewForeignKey(fk *ForeignKey) error {
 	if fk.Column == nil || fk.RefColName == "" || fk.RefTableName == "" {
-		return fmt.Errorf("约束 %s 的 Column、RefColName 和 RefTableName 都不能为空", fk.Name)
+		return localeutil.Error("the Column, RefColName, and RefTableName for foreign key %s cannot be empty", fk.Name)
 	}
 
 	if _, found := m.ForeignKey(fk.Name); found {
@@ -305,7 +304,7 @@ func (m *Model) Sanitize() error {
 	if m.PrimaryKey != nil && len(m.PrimaryKey.Columns) == 1 {
 		pk := m.PrimaryKey.Columns[0]
 		if pk.HasDefault || pk.Nullable {
-			return fmt.Errorf("单一主键约束的列 %s 不能为同时设置为默认值", pk.Name)
+			return localeutil.Error("single primary key constraint %s can not be assigned a default value", pk.Name)
 		}
 	}
 
