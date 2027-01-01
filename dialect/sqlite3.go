@@ -114,7 +114,7 @@ func (s *sqlite3) AddConstraintStmtHook(stmt *sqlbuilder.AddConstraintStmt) ([]s
 			builder.WString(" ON DELETE ").WString(stmt.Data[4])
 		}
 	default:
-		return nil, msgs.NewBuildSQLError("CONSTRAINT", localeutil.Phrase("unknown constraint type %d", stmt.Type))
+		return nil, msgs.NewBuildSQLError("CONSTRAINT", localeutil.Phrase("unknown constraint type %s", stmt.Type))
 	}
 
 	info, err := createtable.ParseSqlite3CreateTable(stmt.TableName, stmt.Engine())

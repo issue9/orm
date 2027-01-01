@@ -68,7 +68,7 @@ func (c *Column) Check() error {
 	} else {
 		for _, v := range c.Length {
 			if v < 0 {
-				return localeutil.Error("the length of column %s must be great than 0", c.Name)
+				return localeutil.Error("the length of column %s must be great than 0 or equal 0", c.Name)
 			}
 		}
 	}

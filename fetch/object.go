@@ -21,7 +21,7 @@ type AfterFetcher interface {
 }
 
 // ErrUnsupportedKind 表示当前功能对数据的 Kind 值有特殊需求
-func ErrUnsupportedKind(k reflect.Kind) error { return localeutil.Error("unsupported kind %s") }
+func ErrUnsupportedKind(k reflect.Kind) error { return localeutil.Error("unsupported kind %s", k) }
 
 // 输出无法转换时的字段信息
 func convertError(field string, message error) error {

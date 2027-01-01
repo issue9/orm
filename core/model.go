@@ -349,7 +349,7 @@ func (m *Model) Sanitize() error {
 }
 
 func errConstraintColumnNotExists(constraint, col string) error {
-	return localeutil.Error("not found %[1]s column in constraint %[2]s", col, constraint)
+	return localeutil.Error("not found %[1]s column in constraint %[2]s", constraint, col)
 }
 
 func (m *Model) checkNames() error {

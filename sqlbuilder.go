@@ -73,7 +73,7 @@ func where(ws *sqlbuilder.WhereStmt, m *core.Model, rval reflect.Value) error {
 
 RET:
 	if len(keys) == 0 || len(vals) == 0 {
-		msg := localeutil.Phrase("ai and pi are all empty, unable to generate sql statement for %s.", m.Name)
+		msg := localeutil.Phrase("ai and pk are all empty, unable to generate sql statement for %s.", m.Name)
 		return msgs.NewBuildSQLError("WHERE", msg)
 	}
 
@@ -225,7 +225,7 @@ func lastInsertID(ctx context.Context, e Engine, v TableNamer) (int64, error) {
 		}
 
 		if col.AI && !field.IsZero() {
-			return 0, msgs.NewBuildSQLError("INSERT", localeutil.Phrase("model %[1]s ai column %[2]s must be zero", col.Name))
+			return 0, msgs.NewBuildSQLError("INSERT", localeutil.Phrase("model %[1]s ai column %[2]s must be zero", m.Name, col.Name))
 		}
 
 		// 自增或是含有默认值的零值列。
@@ -263,7 +263,7 @@ func insert(ctx context.Context, e Engine, v TableNamer) (sql.Result, error) {
 		}
 
 		if col.AI && !field.IsZero() {
-			return nil, msgs.NewBuildSQLError("INSERT", localeutil.Phrase("model %[1]s ai column %[2]s must be zero", col.Name))
+			return nil, msgs.NewBuildSQLError("INSERT", localeutil.Phrase("model %[1]s ai column %[2]s must be zero", m.Name, col.Name))
 		}
 
 		// 自增或是含有默认值的零值列。
@@ -402,7 +402,7 @@ func del(ctx context.Context, e Engine, v TableNamer) (sql.Result, error) {
 	}
 
 	if m.Type == core.View {
-		return nil, msgs.NewBuildSQLError("UPDATE", localeutil.Phrase("model %s is view, can not be delete data.", m.Name))
+		return nil, msgs.NewBuildSQLError("DELETE", localeutil.Phrase("model %s is view, can not be delete data.", m.Name))
 	}
 
 	stmt := e.SQLBuilder().Delete().Table(m.Name)

@@ -7,9 +7,9 @@ messages:
 - key: The time precision for column %s must be between 0 and 6
   message:
     msg: The time precision for column %s must be between 0 and 6
-- key: ai and pi are all empty, unable to generate sql statement for %s.
+- key: ai and pk are all empty, unable to generate sql statement for %s.
   message:
-    msg: ai and pi are all empty, unable to generate sql statement for %s.
+    msg: ai and pk are all empty, unable to generate sql statement for %s.
 - key: ai can not has default
   message:
     msg: ai can not has default
@@ -163,12 +163,12 @@ messages:
 - key: the Column, RefColName, and RefTableName for foreign key %s cannot be empty
   message:
     msg: the Column, RefColName, and RefTableName for foreign key %s cannot be empty
-- key: the length of column %s must be great than 0
-  message:
-    msg: the length of column %s must be great than 0
 - key: the length of column %s must be great than 0 or equal -1
   message:
     msg: the length of column %s must be great than 0 or equal -1
+- key: the length of column %s must be great than 0 or equal 0
+  message:
+    msg: the length of column %s must be great than 0 or equal 0
 - key: the number of columns is not equal in union select
   message:
     msg: the number of columns is not equal in union select
@@ -182,9 +182,6 @@ messages:
 - key: unique constraints %s and %s satisfy the query conditions.
   message:
     msg: unique constraints %s and %s satisfy the query conditions.
-- key: unknown constraint type %d
-  message:
-    msg: unknown constraint type %d
 - key: unknown constraint type %s
   message:
     msg: unknown constraint type %s

@@ -9,7 +9,7 @@ messages:
 - key: The time precision for column %s must be between 0 and 6
   message:
     msg: 列 %s 时间精度只能介于 [0,6] 之间
-- key: ai and pi are all empty, unable to generate sql statement for %s.
+- key: ai and pk are all empty, unable to generate sql statement for %s.
   message:
     msg: 自增和主键都为空，无法为 %s 生成 SQL 语句。
 - key: ai can not has default
@@ -74,7 +74,7 @@ messages:
     msg: 外键约束为空
 - key: has same name field %s
   message:
-    msg: has same name field %s
+    msg: 存在相同名称的字段 %s
 - key: index constraint is empty
   message:
     msg: 索引约束为空
@@ -113,7 +113,7 @@ messages:
     msg: 多行插入语句不支持获取 last id
 - key: no `CREATE TABLE` data found for %s
   message:
-    msg: 未找到任何与 %s 相关的 `CREATE TABLE`` 数据
+    msg: 未找到任何与 %s 相关的 `CREATE TABLE` 数据
 - key: no data
   message:
     msg: 没有数据
@@ -152,7 +152,7 @@ messages:
     msg: 行的类型必须是相同的
 - key: single primary key constraint %s can not be assigned a default value
   message:
-    msg: 单一主键约束的列 %s 不能为同时设置为默认值
+    msg: 单一主键约束的列 %s 不能同时设置为默认值
 - key: 'syntax error: %s'
   message:
     msg: '语法错误: %s'
@@ -165,12 +165,12 @@ messages:
 - key: the Column, RefColName, and RefTableName for foreign key %s cannot be empty
   message:
     msg: 外键约束 %s 的 Column、RefColName 和 RefTableName 都不能为空
-- key: the length of column %s must be great than 0
-  message:
-    msg: 列 %s 的长度必须大于零
 - key: the length of column %s must be great than 0 or equal -1
   message:
     msg: 列 %s 的长度必须大于零或是等于 -1
+- key: the length of column %s must be great than 0 or equal 0
+  message:
+    msg: 列 %s 的长度必须大于或是等于 0
 - key: the number of columns is not equal in union select
   message:
     msg: union select 语句中列的数量各不相同
@@ -183,12 +183,9 @@ messages:
 - key: unique constraints %s and %s satisfy the query conditions.
   message:
     msg: 唯一约束 %s、%s 都符合查询条件
-- key: unknown constraint type %d
-  message:
-    msg: 未知道的约束类型 %d
 - key: unknown constraint type %s
   message:
-    msg: unknown constraint type %s
+    msg: 未知的约束类型 %s
 - key: unset column
   message:
     msg: 未指定列

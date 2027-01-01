@@ -81,7 +81,7 @@ func (m *mysql) CreateTableOptionsSQL(w *core.Builder, options map[string][]stri
 		w.WBytes(' ')
 		m.innoDB = strings.ToLower(engine) == "innodb"
 	} else if len(options[mysqlEngine]) > 0 {
-		return localeutil.Error("invalid db options %s", mysqlCharset)
+		return localeutil.Error("invalid db options %s", mysqlEngine)
 	}
 
 	if len(options[mysqlCharset]) == 1 {
