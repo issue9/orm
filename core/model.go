@@ -1,23 +1,23 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
 package core
 
 import (
-	"errors"
 	"fmt"
 	"reflect"
 	"slices"
 
+	"github.com/issue9/localeutil"
 	"github.com/issue9/sliceutil"
 )
 
 // 当添加自增时，会自动将其转换为主键，如果此时已经已经存在主键，则会报此错误。
-var errAutoIncrementPrimaryKeyConflict = errors.New("自增和主键不能同时存在")
+var errAutoIncrementPrimaryKeyConflict = localeutil.Error("ai pk conflict")
 
 // 自增和乐观锁列必须是数值型的数据
-func errColMustNumber(name string) error { return fmt.Errorf("列 %s 必须是数值类型", name) }
+func errColMustNumber(name string) error { return localeutil.Error("column %s must be number", name) }
 
 type (
 	// Viewer 视图必须要实现的接口
@@ -198,11 +198,11 @@ func (m *Model) AddPrimaryKey(col *Column) error {
 // SetOCC 设置该列为乐观锁
 func (m *Model) SetOCC(col *Column) error {
 	if col.AI || col.Nullable {
-		return fmt.Errorf("乐观锁列 %s 不能为同时为自增或 NULL", col.Name)
+		return localeutil.Error("occ %s can not be ai or nullable", col.Name)
 	}
 
 	if m.OCC != nil {
-		return fmt.Errorf("已经存在乐观锁 %s", m.OCC.Name)
+		return localeutil.Error("occ %s exists", m.OCC.Name)
 	}
 
 	switch col.PrimitiveType {
@@ -212,7 +212,7 @@ func (m *Model) SetOCC(col *Column) error {
 	}
 
 	if !m.columnExists(col) {
-		return fmt.Errorf("列 %s 未找到", col.Name)
+		return ErrColumnNotFound(col.Name)
 	}
 	m.OCC = col
 	return nil
@@ -290,16 +290,16 @@ func (m *Model) NewForeignKey(fk *ForeignKey) error {
 	return nil
 }
 
-// Sanitize 对整个对象做一次修正和检测，查看是否合法
+// Sanitize 对整个对象做一次修正和检测
 //
 // NOTE: 必需在 Model 初始化完成之后调用。
 func (m *Model) Sanitize() error {
 	if m.Name == "" {
-		return errors.New("缺少模型名称")
+		return localeutil.Error("unset model name")
 	}
 
 	if m.Type != Table && m.Type != View {
-		return errors.New("无效的类型")
+		return localeutil.Error("invalid model type")
 	}
 
 	if m.PrimaryKey != nil && len(m.PrimaryKey.Columns) == 1 {
@@ -321,7 +321,7 @@ func (m *Model) Sanitize() error {
 
 	for _, i := range m.Indexes {
 		if i == nil {
-			return errors.New("存在空的索引")
+			return localeutil.Error("index constraint is empty")
 		}
 		if err := i.sanitize(); err != nil {
 			return err
@@ -330,7 +330,7 @@ func (m *Model) Sanitize() error {
 
 	for _, i := range m.Uniques {
 		if i == nil {
-			return errors.New("存在空的唯一约束")
+			return localeutil.Error("unique constraint is empty")
 		}
 		if err := i.sanitize(); err != nil {
 			return err
@@ -339,7 +339,7 @@ func (m *Model) Sanitize() error {
 
 	for _, fk := range m.ForeignKeys {
 		if fk == nil {
-			return errors.New("存在空的外键约束")
+			return localeutil.Error("fk constraint is empty")
 		}
 		if err := fk.sanitize(); err != nil {
 			return err
@@ -350,7 +350,7 @@ func (m *Model) Sanitize() error {
 }
 
 func errConstraintColumnNotExists(constraint, col string) error {
-	return fmt.Errorf("约束 %s 的列 %s 不存在", constraint, col)
+	return localeutil.Error("not found %[1]s column in constraint %[2]s", col, constraint)
 }
 
 func (m *Model) checkNames() error {
@@ -412,11 +412,11 @@ func (c *Constraint) sanitize() error {
 	}
 
 	if c.Name == "" {
-		return errors.New("未指定约束名")
+		return localeutil.Error("unset constraint name")
 	}
 
 	if len(c.Columns) == 0 {
-		return fmt.Errorf("约束 %s 并未指定列", c.Name)
+		return localeutil.Error("constraint %s columns is empty", c.Name)
 	}
 	return nil
 }
@@ -427,15 +427,15 @@ func (f *ForeignKey) sanitize() error {
 	}
 
 	if f.Name == "" {
-		return errors.New("未指定外键的约束名")
+		return localeutil.Error("unset fk constraint name")
 	}
 
 	if f.Column == nil {
-		return fmt.Errorf("外键约束 %s 并未指定列", f.Name)
+		return localeutil.Error("fk constraint %s columns is empty", f.Name)
 	}
 
 	if f.RefTableName == "" || f.RefColName == "" {
-		return fmt.Errorf("外键约束 %s 缺少必要的字段 ref", f.Name)
+		return localeutil.Error("fk constraint %s columns unset ref field", f.Name)
 	}
 
 	return nil

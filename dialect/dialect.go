@@ -12,11 +12,11 @@ import (
 	"unicode"
 
 	"github.com/issue9/orm/v6/core"
-	"github.com/issue9/orm/v6/sqlbuilder"
+	"github.com/issue9/orm/v6/internal/msgs"
 )
 
 var (
-	errColIsNil = errors.New("参数 col 参数是个空值")
+	errColIsNil = errors.New("参数 col 是个空值")
 
 	datetimeLayouts = []string{
 		"2006-01-02 15:04:05",
@@ -141,7 +141,7 @@ func PrepareNamedArgs(query string) (string, map[string]int) {
 
 func stdDropIndex(index string) (string, error) {
 	if index == "" {
-		return "", sqlbuilder.SyntaxError("DROP INDEX", "未指定列")
+		return "", msgs.NewBuildSQLError("DROP INDEX", msgs.UnsetColumn)
 	}
 
 	return core.NewBuilder("DROP INDEX ").QuoteKey(index).String(), nil

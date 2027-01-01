@@ -8,8 +8,10 @@ import (
 	"testing"
 
 	"github.com/issue9/assert/v6"
+	"github.com/issue9/localeutil"
 
 	"github.com/issue9/orm/v6/core"
+	"github.com/issue9/orm/v6/internal/msgs"
 	"github.com/issue9/orm/v6/internal/test"
 	"github.com/issue9/orm/v6/sqlbuilder"
 )
@@ -66,9 +68,9 @@ func TestCreateTableStmt(t *testing.T) {
 			Exec()
 		a.Error(err)
 
-		a.ErrorString(stmt.Reset().Exec(), "缺少模型名称")
+		a.Equal(stmt.Reset().Exec(), localeutil.Error("unset model name"))
 
-		a.ErrorString(stmt.Reset().Table("users").Exec(), "未指定列")
+		a.Equal(stmt.Reset().Table("users").Exec(), msgs.NewBuildSQLError("CREATE TABLE", msgs.UnsetColumn))
 
 		insert := sqlbuilder.Insert(t.DB).
 			Table(table).

@@ -1,0 +1,122 @@
+languages:
+- zh-CN
+- zh-Hans
+- cmn-Hans
+messages:
+- key: 'The statement contains an illegal string: $'
+  message:
+    msg: 语句中包含非法的字符串：$
+- key: ai column %s must be zero
+  message:
+    msg: 自增列 %s 只能是零值
+- key: ai pk conflict
+  message:
+    msg: 自增和主键不能同时存在
+- key: can not delete in view
+  message:
+    msg: 不能在视图中进行删除操作
+- key: column %s must be number
+  message:
+    msg: 列 %s 的类型必须为数值型
+- key: column type invalid
+  message:
+    msg: 无效的列类型
+- key: columns and values do not match
+  message:
+    msg: 列与值的数量不匹配
+- key: constraint %s already exists
+  message:
+    msg: 已经存在同名约束 %s
+- key: constraint %s columns is empty
+  message:
+    msg: 约束 %s 的列为空
+- key: constraint %s not found
+  message:
+    msg: 约束 %s 不存在
+- key: duplicate column name
+  message:
+    msg: 存在重复的列名
+- key: fk constraint %s columns is empty
+  message:
+    msg: 外键约束 %s 的列为空
+- key: fk constraint %s columns unset ref field
+  message:
+    msg: 外键约束 %s 缺少必要的列 ref
+- key: fk constraint is empty
+  message:
+    msg: 外键约束为空
+- key: index constraint is empty
+  message:
+    msg: 索引约束为空
+- key: invalid constraint type, it has been set to a different constraint type.
+  message:
+    msg: 无效的约束类型，已经被设置为其它约束类型。
+- key: invalid model type
+  message:
+    msg: 无效的模型类别
+- key: multiple rows statements can not get last id
+  message:
+    msg: 多行插入语句不支持获取 last id
+- key: no data
+  message:
+    msg: 没有数据
+- key: no update values
+  message:
+    msg: 未指定需要更新的值
+- key: not found %[1]s column in constraint %[2]s
+  message:
+    msg: 约束 %[2]s 中未找到名称为 %[1]s 的列
+- key: not found column %s
+  message:
+    msg: 未找到列 %s
+- key: not found named arg:%s
+  message:
+    msg: 未找到名为 %s 的名称参数
+- key: occ %s can not be ai or nullable
+  message:
+    msg: 乐观锁 %s 不能是自增列或是 NULLABLE
+- key: occ %s exists
+  message:
+    msg: 乐观锁 %s 已经存在
+- key: occurred error %[1]s while build sql statement %[2]s
+  message:
+    msg: 在构建 %[2]s 语句时存在以下错误 %[1]s
+- key: pk %s already exists
+  message:
+    msg: 主键 %s 已经存在
+- key: rowid accepts only one argument
+  message:
+    msg: rowid 仅接受一个参数
+- key: rows types must be same
+  message:
+    msg: 行的类型必须是相同的
+- key: table name cannot be set more than once
+  message:
+    msg: 表名不能重复设置
+- key: the number of columns is not equal in union select
+  message:
+    msg: union select 语句中列的数量各不相同
+- key: unique constraint is empty
+  message:
+    msg: 唯一约束为空
+- key: unique constraints %s and %s satisfy the query conditions.
+  message:
+    msg: 唯一约束 %s、%s 都符合查询条件
+- key: unknown constraint type %d
+  message:
+    msg: 未知道的约束类型 %d
+- key: unset column
+  message:
+    msg: 未指定列
+- key: unset constraint name
+  message:
+    msg: 未指定约束名
+- key: unset fk constraint name
+  message:
+    msg: 未指定外键的约束名
+- key: unset model name
+  message:
+    msg: 未指定模型名称
+- key: unset table name
+  message:
+    msg: 未指定表名

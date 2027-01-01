@@ -1,10 +1,13 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
 package sqlbuilder
 
-import "github.com/issue9/orm/v6/core"
+import (
+	"github.com/issue9/orm/v6/core"
+	"github.com/issue9/orm/v6/internal/msgs"
+)
 
 // WhereStmt SQL 语句的 where 部分
 type WhereStmt struct {
@@ -76,7 +79,7 @@ func countPlaceholders(s string) int {
 func (stmt *WhereStmt) SQL() (string, []any, error) {
 	cnt := countPlaceholders(stmt.builder.String())
 	if cnt != len(stmt.args) {
-		return "", nil, SyntaxError("WHERE", "列与值不匹配")
+		return "", nil, msgs.NewBuildSQLError("WHERE", msgs.ColumnValuesNotMatch)
 	}
 
 	for _, w := range stmt.andGroups {

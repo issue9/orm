@@ -9,6 +9,7 @@ import (
 
 	"github.com/issue9/assert/v6"
 
+	"github.com/issue9/orm/v6/internal/msgs"
 	"github.com/issue9/orm/v6/internal/sqltest"
 	"github.com/issue9/orm/v6/internal/test"
 	"github.com/issue9/orm/v6/sqlbuilder"
@@ -35,11 +36,11 @@ func TestDelete_Exec(t *testing.T) {
 			Where("id=?").
 			Or("name=?", "xx")
 		_, err = sql.Exec()
-		a.ErrorString(err, "列与值不匹配")
+		a.Equal(err, msgs.NewBuildSQLError("WHERE", msgs.ColumnValuesNotMatch))
 
 		sql.Reset()
 		_, err = sql.Exec()
-		a.ErrorString(err, "未指定表名")
+		a.Equal(err, msgs.NewBuildSQLError("DELETE", msgs.UnsetTableName))
 	})
 }
 

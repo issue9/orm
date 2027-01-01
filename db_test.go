@@ -38,28 +38,28 @@ func TestDB_LastInsertID(t *testing.T) {
 	})
 }
 
-type defvalues struct {
+type defValues struct {
 	Name string `orm:"name(name);nullable"`
 	Age  int    `orm:"name(age);default(-1)"`
 }
 
-func (v *defvalues) TableName() string { return "defvalues" }
+func (v *defValues) TableName() string { return "defvalues" }
 
 func TestDB_InsertDefaultValues(t *testing.T) {
 	a := assert.New(t, false)
 	suite := test.NewSuite(a, "")
 
 	suite.Run(func(d *test.Driver) {
-		d.NotError(d.DB.Create(&defvalues{}))
+		d.NotError(d.DB.Create(&defValues{}))
 		defer func() {
-			d.NotError(d.DB.Drop(&defvalues{}))
+			d.NotError(d.DB.Drop(&defValues{}))
 		}()
 
-		_, err := d.DB.Insert(&defvalues{})
+		_, err := d.DB.Insert(&defValues{})
 		a.NotError(err)
 		hasCount(d.DB, a, "defvalues", 1)
 
-		_, err = d.DB.Insert(&defvalues{})
+		_, err = d.DB.Insert(&defValues{})
 		a.NotError(err)
 		hasCount(d.DB, a, "defvalues", 2)
 	})
@@ -179,13 +179,11 @@ func TestDB_Update_error(t *testing.T) {
 		defer clearData(t)
 
 		admin := &Admin{
-			User: User{
-				Username: "username1",
-			},
-			Email: "email1",
+			Username: "username1",
+			Email:    "email1",
 		}
 		rslt, err := t.DB.Update(admin)
-		t.ErrorString(err, "多个唯一约束 unique_admin_username").Nil(rslt)
+		a.ErrorString(err, "unique_email").ErrorString(err, "unique_admin_username").Nil(rslt)
 	})
 }
 

@@ -5,13 +5,14 @@
 package sqlbuilder
 
 import (
-	"errors"
 	"fmt"
 
+	"github.com/issue9/localeutil"
 	"github.com/issue9/orm/v6/core"
+	"github.com/issue9/orm/v6/internal/msgs"
 )
 
-var errConstraintType = errors.New("约束类型错误，已经设置为其它约束")
+var errConstraintType = localeutil.Error("invalid constraint type, it has been set to a different constraint type.")
 
 // AddConstraintStmtHooker [AddConstraintStmt.DDLSQL] 的钩子函数
 type AddConstraintStmtHooker interface {
@@ -141,15 +142,15 @@ func (stmt *AddConstraintStmt) DDLSQL() ([]string, error) {
 	}
 
 	if stmt.TableName == "" {
-		return nil, SyntaxError("ADD CONSTRAINT", "未指定表名")
+		return nil, msgs.NewBuildSQLError("ADD CONSTRAINT", msgs.UnsetTableName)
 	}
 
 	if len(stmt.Data) == 0 {
-		return nil, SyntaxError("ADD CONSTRAINT", "未指定列")
+		return nil, msgs.NewBuildSQLError("ADD CONSTRAINT", msgs.UnsetColumn)
 	}
 
 	if stmt.Name == "" {
-		return nil, SyntaxError("ADD CONSTRAINT", "未指定名称")
+		return nil, msgs.NewBuildSQLError("ADD CONSTRAINT", msgs.UnsetConstraintName)
 	}
 
 	if hook, ok := stmt.Dialect().(AddConstraintStmtHooker); ok {
@@ -253,11 +254,11 @@ func (stmt *DropConstraintStmt) DDLSQL() ([]string, error) {
 	}
 
 	if stmt.TableName == "" {
-		return nil, SyntaxError("DROP CONSTRAINT", "未指定表名")
+		return nil, msgs.NewBuildSQLError("DROP CONSTRAINT", msgs.UnsetTableName)
 	}
 
 	if stmt.Name == "" {
-		return nil, SyntaxError("DROP CONSTRAINT", "未指定名称")
+		return nil, msgs.NewBuildSQLError("DROP CONSTRAINT", msgs.UnsetConstraintName)
 	}
 
 	if hook, ok := stmt.Dialect().(DropConstraintStmtHooker); ok {

@@ -9,6 +9,7 @@ import (
 
 	"github.com/issue9/assert/v6"
 
+	"github.com/issue9/orm/v6/internal/msgs"
 	"github.com/issue9/orm/v6/internal/test"
 	"github.com/issue9/orm/v6/sqlbuilder"
 )
@@ -25,7 +26,7 @@ func TestUpdate_columnsHasDup(t *testing.T) {
 			Set("c1", "v1").
 			Set("c1", "v2")
 		_, err := u.Exec()
-		a.ErrorString(err, "存在重复的列名")
+		a.Equal(err, msgs.NewBuildSQLError("UPDATE", msgs.DuplicateColumnName))
 	})
 }
 

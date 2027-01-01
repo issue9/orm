@@ -114,8 +114,9 @@ func TestWhereStmt_Select(t *testing.T) {
 			&UserInfo{},
 			&ui{},
 		}
-		cnt, err = t.DB.Where("uid>=?", 1).Select(true, &items)
-		a.Error(err).Empty(cnt)
+		a.PanicString(func() {
+			t.DB.Where("uid>=?", 1).Select(true, &items)
+		}, "v 不是 TableNamer 类型")
 	})
 }
 

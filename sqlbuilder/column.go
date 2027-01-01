@@ -4,7 +4,10 @@
 
 package sqlbuilder
 
-import "github.com/issue9/orm/v6/core"
+import (
+	"github.com/issue9/orm/v6/core"
+	"github.com/issue9/orm/v6/internal/msgs"
+)
 
 // AddColumnStmt 添加列
 type AddColumnStmt struct {
@@ -51,11 +54,11 @@ func (stmt *AddColumnStmt) DDLSQL() ([]string, error) {
 	}
 
 	if stmt.table == "" {
-		return nil, SyntaxError("ALTER TABLE ADD", "未指定表名")
+		return nil, msgs.NewBuildSQLError("ALTER TABLE ADD", msgs.UnsetTableName)
 	}
 
 	if stmt.column == nil {
-		return nil, SyntaxError("ALTER TABLE ADD", "未指定列")
+		return nil, msgs.NewBuildSQLError("ALTER TABLE ADD", msgs.UnsetColumn)
 	}
 
 	if err := stmt.column.Check(); err != nil {
@@ -64,7 +67,7 @@ func (stmt *AddColumnStmt) DDLSQL() ([]string, error) {
 
 	typ, err := stmt.Dialect().SQLType(stmt.column)
 	if err != nil {
-		return nil, err
+		return nil, msgs.NewBuildSQLError("ALTER TABLE", err)
 	}
 
 	buf := core.NewBuilder("ALTER TABLE ").
@@ -132,7 +135,7 @@ func (stmt *DropColumnStmt) DDLSQL() ([]string, error) {
 	}
 
 	if stmt.TableName == "" {
-		return nil, SyntaxError("DROP COLUMN", "未指定表名")
+		return nil, msgs.NewBuildSQLError("DROP COLUMN", msgs.UnsetTableName)
 	}
 
 	if hook, ok := stmt.Dialect().(DropColumnStmtHooker); ok {

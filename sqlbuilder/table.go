@@ -6,9 +6,10 @@ package sqlbuilder
 
 import (
 	"errors"
-	"fmt"
 
+	"github.com/issue9/localeutil"
 	"github.com/issue9/orm/v6/core"
+	"github.com/issue9/orm/v6/internal/msgs"
 )
 
 // CreateTableStmt 创建表的语句
@@ -112,7 +113,7 @@ func (stmt *CreateTableStmt) PK(name string, col ...string) *CreateTableStmt {
 	}
 
 	if stmt.model.PrimaryKey != nil && stmt.model.PrimaryKey.Name != name {
-		stmt.err = fmt.Errorf("已经存在名为 %s 的主键约束", stmt.model.PrimaryKey.Name)
+		stmt.err = msgs.NewBuildSQLError("CREATE TABLE", localeutil.Phrase("pk %s already exists", stmt.model.PrimaryKey.Name))
 		return stmt
 	} else {
 		stmt.model.PrimaryKey = &core.Constraint{Name: name}
@@ -207,7 +208,7 @@ func (stmt *CreateTableStmt) DDLSQL() ([]string, error) {
 	}
 
 	if len(stmt.model.Columns) == 0 {
-		return nil, SyntaxError("CREATE TABLE", "未指定列")
+		return nil, msgs.NewBuildSQLError("CREATE TABLE", msgs.UnsetColumn)
 	}
 
 	w := core.NewBuilder("CREATE TABLE IF NOT EXISTS ").
@@ -217,7 +218,7 @@ func (stmt *CreateTableStmt) DDLSQL() ([]string, error) {
 	for _, col := range stmt.model.Columns {
 		typ, err := stmt.Dialect().SQLType(col)
 		if err != nil {
-			return nil, err
+			return nil, msgs.NewBuildSQLError("CREATE TABLE", err)
 		}
 		w.QuoteKey(col.Name).WBytes(' ').WString(typ).WBytes(',')
 	}
@@ -438,7 +439,7 @@ func (stmt *DropTableStmt) DDLSQL() ([]string, error) {
 	}
 
 	if len(stmt.tables) == 0 {
-		return nil, SyntaxError("DROP TABLE", "未指定表名")
+		return nil, msgs.NewBuildSQLError("DROP TABLE", msgs.UnsetTableName)
 	}
 
 	qs := make([]string, 0, len(stmt.tables))
@@ -485,7 +486,7 @@ func (stmt *TableExistsStmt) Reset() *TableExistsStmt {
 
 func (stmt *TableExistsStmt) SQL() (string, []any, error) {
 	if stmt.name == "" {
-		return "", nil, SyntaxError("TABLE EXISTS", "未指定表名")
+		return "", nil, msgs.NewBuildSQLError("TABLE EXISTS", msgs.UnsetTableName)
 	}
 
 	sql, args := stmt.Dialect().ExistsSQL(stmt.name, false)
@@ -500,7 +501,7 @@ func (stmt *TableExistsStmt) Exists() (bool, error) {
 
 	name, err := fetchColumn[string](rows, "name")
 	switch {
-	case errors.Is(err, ErrNoData):
+	case errors.Is(err, ErrNoData()):
 		return false, nil
 	case err != nil:
 		return false, err

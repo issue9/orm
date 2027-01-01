@@ -11,6 +11,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/issue9/localeutil"
 	"github.com/issue9/orm/v6/core"
 )
 
@@ -30,7 +31,7 @@ func fillArgs(query string, args []any) (string, error) {
 	w := func(builder *core.Builder, name string) error {
 		v, found := named[name]
 		if !found {
-			return fmt.Errorf("不存在该名称的参数:%s", name)
+			return localeutil.Error("not found named arg:%s", name)
 		}
 		builder.Quote(fmt.Sprint(v), 39, 39) // '''
 		return nil

@@ -9,13 +9,16 @@ import (
 	"database/sql"
 	"errors"
 
+	"github.com/issue9/localeutil"
 	"github.com/issue9/orm/v6/core"
 	"github.com/issue9/orm/v6/fetch"
+	"github.com/issue9/orm/v6/internal/msgs"
 )
 
-// ErrNoData 在 [Select.QueryInt] 等函数中，
-// 如果没有符合条件的数据，则返回此错误。
-var ErrNoData = errors.New("不存在符合和条件的数据")
+var errNoData = localeutil.Error("no data")
+
+// ErrNoData 在 [Select.QueryInt] 等函数中如果没有符合条件的数据则返回此错误。
+func ErrNoData() error { return errNoData }
 
 // SelectQuery 预编译之后的查询语句
 type SelectQuery struct {
@@ -116,7 +119,7 @@ func (stmt *SelectStmt) SQL() (string, []any, error) {
 	}
 
 	if stmt.tableExpr == "" {
-		return "", nil, SyntaxError("SELECT", "未指定表名")
+		return "", nil, msgs.NewBuildSQLError("SELECT", msgs.UnsetTableName)
 	}
 
 	builder := core.NewBuilder("SELECT ")
@@ -189,7 +192,7 @@ func (stmt *SelectStmt) buildUnions(builder *core.Builder) (args []any, err erro
 
 	for _, u := range stmt.unions {
 		if len(u.stmt.columns) != l {
-			return nil, SyntaxError("SELECT", "union 各个 select 的列数量不相同")
+			return nil, msgs.NewBuildSQLError("SELECT", msgs.UnionSelectColsNotEqual)
 		}
 
 		query, a, err := u.stmt.SQL()
@@ -266,7 +269,7 @@ func (stmt *SelectStmt) From(table string, alias ...string) *SelectStmt {
 	}
 
 	if stmt.tableExpr != "" {
-		stmt.err = errors.New("不能重复指定表名")
+		stmt.err = msgs.NewBuildSQLError("SELECT", localeutil.StringPhrase("table name cannot be set more than once"))
 		return stmt
 	}
 
@@ -283,7 +286,7 @@ func (stmt *SelectStmt) From(table string, alias ...string) *SelectStmt {
 		builder.WString(" AS ").QuoteKey(alias[0])
 		stmt.tableExpr = builder.String()
 	default:
-		stmt.err = errors.New("过多的 alias 参数")
+		panic("不能指定多个表别名")
 	}
 
 	return stmt
@@ -557,7 +560,7 @@ func fetchColumn[T any](rows *sql.Rows, colName string) (v T, err error) {
 	}
 
 	if len(cols) == 0 {
-		return v, ErrNoData
+		return v, ErrNoData()
 	}
 
 	return cols[0], nil

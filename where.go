@@ -6,10 +6,12 @@ package orm
 
 import (
 	"database/sql"
-	"fmt"
 	"reflect"
 
+	"github.com/issue9/localeutil"
+
 	"github.com/issue9/orm/v6/core"
+	"github.com/issue9/orm/v6/internal/msgs"
 	"github.com/issue9/orm/v6/sqlbuilder"
 )
 
@@ -46,7 +48,7 @@ func (stmt *WhereStmt) Delete(v TableNamer) (sql.Result, error) {
 	}
 
 	if m.Type == core.View {
-		return nil, fmt.Errorf("模型 %s 的类型是视图，无法从其中删除数据", m.Name)
+		return nil, msgs.NewBuildSQLError("DELETE", localeutil.StringPhrase("can not delete in view"))
 	}
 
 	return stmt.WhereStmt().Delete(stmt.engine).Table(m.Name).Exec()
@@ -77,7 +79,7 @@ func (stmt *WhereStmt) Select(strict bool, v any) (int, error) {
 
 	tn, ok := reflect.New(t).Interface().(TableNamer)
 	if !ok {
-		return 0, fmt.Errorf("v 不是 TableNamer 类型")
+		panic("v 不是 TableNamer 类型")
 	}
 	m, err := stmt.engine.newModel(tn)
 	if err != nil {

@@ -1,0 +1,120 @@
+languages:
+- und
+messages:
+- key: 'The statement contains an illegal string: $'
+  message:
+    msg: 'The statement contains an illegal string: $'
+- key: ai column %s must be zero
+  message:
+    msg: ai column %s must be zero
+- key: ai pk conflict
+  message:
+    msg: ai pk conflict
+- key: can not delete in view
+  message:
+    msg: can not delete in view
+- key: column %s must be number
+  message:
+    msg: column %s must be number
+- key: column type invalid
+  message:
+    msg: column type invalid
+- key: columns and values do not match
+  message:
+    msg: columns and values do not match
+- key: constraint %s already exists
+  message:
+    msg: constraint %s already exists
+- key: constraint %s columns is empty
+  message:
+    msg: constraint %s columns is empty
+- key: constraint %s not found
+  message:
+    msg: constraint %s not found
+- key: duplicate column name
+  message:
+    msg: duplicate column name
+- key: fk constraint %s columns is empty
+  message:
+    msg: fk constraint %s columns is empty
+- key: fk constraint %s columns unset ref field
+  message:
+    msg: fk constraint %s columns unset ref field
+- key: fk constraint is empty
+  message:
+    msg: fk constraint is empty
+- key: index constraint is empty
+  message:
+    msg: index constraint is empty
+- key: invalid constraint type, it has been set to a different constraint type.
+  message:
+    msg: invalid constraint type, it has been set to a different constraint type.
+- key: invalid model type
+  message:
+    msg: invalid model type
+- key: multiple rows statements can not get last id
+  message:
+    msg: multiple rows statements can not get last id
+- key: no data
+  message:
+    msg: no data
+- key: no update values
+  message:
+    msg: no update values
+- key: not found %[1]s column in constraint %[2]s
+  message:
+    msg: not found %[1]s column in constraint %[2]s
+- key: not found column %s
+  message:
+    msg: not found column %s
+- key: not found named arg:%s
+  message:
+    msg: not found named arg:%s
+- key: occ %s can not be ai or nullable
+  message:
+    msg: occ %s can not be ai or nullable
+- key: occ %s exists
+  message:
+    msg: occ %s exists
+- key: occurred error %[1]s while build sql statement %[2]s
+  message:
+    msg: occurred error %[1]s while build sql statement %[2]s
+- key: pk %s already exists
+  message:
+    msg: pk %s already exists
+- key: rowid accepts only one argument
+  message:
+    msg: rowid accepts only one argument
+- key: rows types must be same
+  message:
+    msg: rows types must be same
+- key: table name cannot be set more than once
+  message:
+    msg: table name cannot be set more than once
+- key: the number of columns is not equal in union select
+  message:
+    msg: the number of columns is not equal in union select
+- key: unique constraint is empty
+  message:
+    msg: unique constraint is empty
+- key: unique constraints %s and %s satisfy the query conditions.
+  message:
+    msg: unique constraints %s and %s satisfy the query conditions.
+- key: unknown constraint type %d
+  message:
+    msg: unknown constraint type %d
+- key: unset column
+  message:
+    msg: unset column
+- key: unset constraint name
+  message:
+    msg: unset constraint name
+- key: unset fk constraint name
+  message:
+    msg: unset fk constraint name
+- key: unset model name
+  message:
+    msg: unset model name
+- key: unset table name
+  message:
+    msg: unset table name

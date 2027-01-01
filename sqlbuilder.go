@@ -12,7 +12,10 @@ import (
 	"reflect"
 	"slices"
 
+	"github.com/issue9/localeutil"
+
 	"github.com/issue9/orm/v6/core"
+	"github.com/issue9/orm/v6/internal/msgs"
 	"github.com/issue9/orm/v6/sqlbuilder"
 )
 
@@ -67,7 +70,8 @@ func where(ws *sqlbuilder.WhereStmt, m *core.Model, rval reflect.Value) error {
 
 		if len(keys) > 0 {
 			// 可能每个唯一约束查询至的结果是不一样的
-			return fmt.Errorf("多个唯一约束 %s、%s 满足查询条件", constraint, u.Name)
+			msg := localeutil.Phrase("unique constraints %s and %s satisfy the query conditions.", constraint, u.Name)
+			return msgs.NewBuildSQLError("WHERE", msg)
 		}
 
 		keys, vals = k, v
@@ -227,7 +231,7 @@ func lastInsertID(ctx context.Context, e Engine, v TableNamer) (int64, error) {
 		}
 
 		if col.AI && !field.IsZero() {
-			return 0, fmt.Errorf("自增列 %s 不允许指定值", col.Name)
+			return 0, msgs.NewBuildSQLError("INSERT", localeutil.Phrase("ai column %s must be zero", col.Name))
 		}
 
 		// 自增或是含有默认值的零值列。
@@ -265,7 +269,7 @@ func insert(ctx context.Context, e Engine, v TableNamer) (sql.Result, error) {
 		}
 
 		if col.AI && !field.IsZero() {
-			return nil, fmt.Errorf("自增列 %s 不允许指定值", col.Name)
+			return nil, msgs.NewBuildSQLError("INSERT", localeutil.Phrase("ai column %s must be zero", col.Name))
 		}
 
 		// 自增或是含有默认值的零值列。
@@ -415,8 +419,6 @@ func del(ctx context.Context, e Engine, v TableNamer) (sql.Result, error) {
 	return stmt.ExecContext(ctx)
 }
 
-var errInsertManyHasDifferentType = errors.New("InsertMany 必须是相同的数据类型")
-
 // rval 为结构体指针组成的数据
 func buildInsertManySQL(e Engine, v ...TableNamer) (*sqlbuilder.InsertStmt, error) {
 	query := e.SQLBuilder().Insert()
@@ -458,8 +460,8 @@ func buildInsertManySQL(e Engine, v ...TableNamer) (*sqlbuilder.InsertStmt, erro
 				keys = append(keys, col.Name)
 			}
 		} else { // 之后的元素，只需要获取其对应的值就行
-			if firstType != irval.Type() { // 与第一个元素的类型不同。
-				return nil, errInsertManyHasDifferentType
+			if firstType != irval.Type() { // 与第一个元素的类型不同
+				return nil, msgs.NewBuildSQLError("INSERT", localeutil.Phrase("rows types must be same"))
 			}
 
 			vals := make([]any, 0, len(keys))

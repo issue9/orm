@@ -8,9 +8,11 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+
+	"github.com/issue9/localeutil"
 )
 
-var errInvalidColumnType = errors.New("无效的列类型")
+var errInvalidColumnType = localeutil.Error("column type invalid")
 
 // ErrInvalidColumnType 无效的列类型
 //
@@ -18,7 +20,7 @@ var errInvalidColumnType = errors.New("无效的列类型")
 func ErrInvalidColumnType() error { return errInvalidColumnType }
 
 // ErrColumnNotFound 返回列不存在的错误
-func ErrColumnNotFound(s string) error { return fmt.Errorf("列 %s 未找到", s) }
+func ErrColumnNotFound(s string) error { return localeutil.Error("not found column %s", s) }
 
 // Column 列结构
 type Column struct {
@@ -119,6 +121,4 @@ func (m *Model) FindColumn(name string) *Column {
 	return nil
 }
 
-func (m *Model) columnExists(col *Column) bool {
-	return slices.Contains(m.Columns, col)
-}
+func (m *Model) columnExists(col *Column) bool { return slices.Contains(m.Columns, col) }

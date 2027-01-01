@@ -18,6 +18,7 @@ import (
 	xm "github.com/go-sql-driver/mysql"
 
 	"github.com/issue9/orm/v6/core"
+	"github.com/issue9/orm/v6/internal/msgs"
 	"github.com/issue9/orm/v6/sqlbuilder"
 )
 
@@ -111,10 +112,10 @@ func (m *mysql) DropConstraintStmtHook(stmt *sqlbuilder.DropConstraintStmt) ([]s
 
 func (m *mysql) DropIndexSQL(table, index string) (string, error) {
 	if table == "" {
-		return "", sqlbuilder.SyntaxError("DROP", "未指定表名")
+		return "", msgs.NewBuildSQLError("DROP", msgs.UnsetTableName)
 	}
 	if index == "" {
-		return "", sqlbuilder.SyntaxError("DROP", "未指定列")
+		return "", msgs.NewBuildSQLError("DROP", msgs.UnsetColumn)
 	}
 
 	return core.NewBuilder("ALTER TABLE ").

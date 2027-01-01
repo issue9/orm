@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -71,6 +71,10 @@ func (tx *Tx) InsertMany(max int, v ...TableNamer) error {
 	return tx.InsertManyContext(context.Background(), max, v...)
 }
 
+// InsertManyContext 插入多行数据
+//
+// 要求所有 v 对自增列或是拥有默认值的列都采用相同的赋值策略，
+// 要嘛都是零值，要嘛都有指定值，否则可能会导致插入的数据错误。
 func (tx *Tx) InsertManyContext(ctx context.Context, max int, v ...TableNamer) error {
 	return txInsertMany(ctx, tx, max, v...)
 }

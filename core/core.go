@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2014-2024 caixw
+// SPDX-FileCopyrightText: 2014-2026 caixw
 //
 // SPDX-License-Identifier: MIT
 
@@ -8,7 +8,8 @@ package core
 import (
 	"context"
 	"database/sql"
-	"fmt"
+
+	"github.com/issue9/localeutil"
 )
 
 // 索引的类型
@@ -162,4 +163,4 @@ type Dialect interface {
 }
 
 // ErrConstraintExists 返回约束名已经存在的错误
-func ErrConstraintExists(c string) error { return fmt.Errorf("约束 %s 已经存在", c) }
+func ErrConstraintExists(c string) error { return localeutil.Error("constraint %s already exists", c) }

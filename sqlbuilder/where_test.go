@@ -9,6 +9,7 @@ import (
 
 	"github.com/issue9/assert/v6"
 
+	"github.com/issue9/orm/v6/internal/msgs"
 	"github.com/issue9/orm/v6/internal/sqltest"
 )
 
@@ -43,7 +44,7 @@ func TestWhere(t *testing.T) {
 
 	w.And("id=?", 5, 7)
 	sql, args, err = w.SQL()
-	a.ErrorString(err, "列与值不匹配").Nil(args).Empty(sql)
+	a.Equal(err, msgs.NewBuildSQLError("WHERE", msgs.ColumnValuesNotMatch)).Nil(args).Empty(sql)
 
 	// cond==""
 

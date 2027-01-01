@@ -10,6 +10,7 @@ import (
 	"github.com/issue9/sliceutil"
 
 	"github.com/issue9/orm/v6/core"
+	"github.com/issue9/orm/v6/internal/msgs"
 )
 
 // UpdateStmt 更新语句
@@ -182,15 +183,15 @@ func (stmt *UpdateStmt) getWhereSQL() (string, []any, error) {
 // 检测列名是否存在重复，先排序，再与后一元素比较。
 func (stmt *UpdateStmt) checkErrors() error {
 	if stmt.table == "" {
-		return SyntaxError("UPDATE", "未指定表名")
+		return msgs.NewBuildSQLError("UPDATE", msgs.UnsetTableName)
 	}
 
 	if len(stmt.values) == 0 {
-		return SyntaxError("UPDATE", "未指定任何更新的值")
+		return msgs.NewBuildSQLError("UPDATE", msgs.NoUpdateValues)
 	}
 
 	if len(sliceutil.Dup(stmt.values, func(i, j *updateSet) bool { return i.column == j.column })) > 0 {
-		return SyntaxError("UPDATE", "存在重复的列名")
+		return msgs.NewBuildSQLError("UPDATE", msgs.DuplicateColumnName)
 	}
 
 	return nil

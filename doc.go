@@ -2,6 +2,9 @@
 //
 // SPDX-License-Identifier: MIT
 
+//go:generate gomsgs extract -l=und -m -f=yaml -tag=comment -func=github.com/issue9/localeutil.Phrase,github.com/issue9/localeutil.Error,github.com/issue9/localeutil.StringPhrase ./
+//go:generate gomsgs update -src=./locales/und.yaml -dest=./locales/zh.yaml
+
 // Package orm 一个简单小巧的 orm 实现方案
 //
 // 目前内置了对以下数据库的支持：

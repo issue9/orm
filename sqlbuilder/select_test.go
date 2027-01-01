@@ -11,6 +11,7 @@ import (
 	"github.com/issue9/assert/v6"
 
 	"github.com/issue9/orm/v6/fetch"
+	"github.com/issue9/orm/v6/internal/msgs"
 	"github.com/issue9/orm/v6/internal/test"
 	"github.com/issue9/orm/v6/sqlbuilder"
 )
@@ -73,7 +74,7 @@ func TestSelect(t *testing.T) {
 			Where("id<?", -100).
 			Desc("id")
 		id, err = stmt.QueryInt("id")
-		a.ErrorIs(err, sqlbuilder.ErrNoData).Empty(id)
+		a.ErrorIs(err, sqlbuilder.ErrNoData()).Empty(id)
 	})
 }
 
@@ -122,7 +123,7 @@ func TestSelectWithNamedParam(t *testing.T) {
 			Where("id<@id", sql.Named("id", -100)).
 			Desc("id")
 		id, err = stmt.QueryInt("id")
-		a.ErrorIs(err, sqlbuilder.ErrNoData).Empty(id)
+		a.ErrorIs(err, sqlbuilder.ErrNoData()).Empty(id)
 	})
 }
 
@@ -253,7 +254,7 @@ func TestSelectStmt_Union(t *testing.T) {
 		// 添加了一个新的列名。导致长度不相同
 		sel2.Column("name")
 		rs, err := sel1.Query() // 不能命名为 rows，否则会影响上面 rows.Close 的执行
-		a.ErrorString(err, "union 各个 select 的列数量不相同").Nil(rs)
+		a.Equal(err, msgs.NewBuildSQLError("SELECT", msgs.UnionSelectColsNotEqual)).Nil(rs)
 	})
 }
 

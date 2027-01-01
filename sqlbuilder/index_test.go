@@ -10,6 +10,7 @@ import (
 	"github.com/issue9/assert/v6"
 
 	"github.com/issue9/orm/v6/core"
+	"github.com/issue9/orm/v6/internal/msgs"
 	"github.com/issue9/orm/v6/internal/test"
 	"github.com/issue9/orm/v6/sqlbuilder"
 )
@@ -71,14 +72,14 @@ func TestIndex(t *testing.T) {
 		t.NotError(err, "cc")
 
 		createStmt.Reset()
-		a.ErrorString(createStmt.Exec(), "未指定表名")
+		a.Equal(createStmt.Exec(), msgs.NewBuildSQLError("CREATE INDEX", msgs.UnsetTableName))
 
 		createStmt.Reset()
 		createStmt.Table("test")
-		a.ErrorString(createStmt.Exec(), "未指定列")
+		a.Equal(createStmt.Exec(), msgs.NewBuildSQLError("CREATE INDEX", msgs.UnsetColumn))
 
 		dropStmt.Reset()
 		dropStmt.Table("test")
-		a.ErrorString(dropStmt.Exec(), "未指定列")
+		a.Equal(dropStmt.Exec(), msgs.NewBuildSQLError("DROP INDEX", msgs.UnsetColumn))
 	})
 }

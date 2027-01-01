@@ -7,15 +7,17 @@ package dialect
 import (
 	"database/sql"
 	"database/sql/driver"
-	"errors"
 	"fmt"
 	"os"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/issue9/localeutil"
+
 	"github.com/issue9/orm/v6/core"
 	"github.com/issue9/orm/v6/internal/createtable"
+	"github.com/issue9/orm/v6/internal/msgs"
 	"github.com/issue9/orm/v6/sqlbuilder"
 )
 
@@ -63,7 +65,7 @@ func (s *sqlite3) CreateTableOptionsSQL(w *core.Builder, options map[string][]st
 			w.WString("WITHOUT ROWID")
 		}
 	} else if len(options[sqlite3RowID]) > 0 {
-		return errors.New("rowid 只接受一个参数")
+		return msgs.NewBuildSQLError("CREATE TABLE", localeutil.StringPhrase("rowid accepts only one argument"))
 	}
 
 	return nil
@@ -112,7 +114,7 @@ func (s *sqlite3) AddConstraintStmtHook(stmt *sqlbuilder.AddConstraintStmt) ([]s
 			builder.WString(" ON DELETE ").WString(stmt.Data[4])
 		}
 	default:
-		return nil, fmt.Errorf("未知的约束类型：%d", stmt.Type)
+		return nil, msgs.NewBuildSQLError("CONSTRAINT", localeutil.Phrase("unknown constraint type %d", stmt.Type))
 	}
 
 	info, err := createtable.ParseSqlite3CreateTable(stmt.TableName, stmt.Engine())
@@ -121,7 +123,7 @@ func (s *sqlite3) AddConstraintStmtHook(stmt *sqlbuilder.AddConstraintStmt) ([]s
 	}
 
 	if _, found := info.Constraints[stmt.Name]; found {
-		return nil, fmt.Errorf("已经存在相同的约束名：%s", stmt.Name)
+		return nil, msgs.NewBuildSQLError("CONSTRAINT", core.ErrConstraintExists(stmt.Name))
 	}
 
 	query := builder.String()
@@ -142,7 +144,7 @@ func (s *sqlite3) DropConstraintStmtHook(stmt *sqlbuilder.DropConstraintStmt) ([
 	}
 
 	if _, found := info.Constraints[stmt.Name]; !found {
-		return nil, fmt.Errorf("不存在的约束:%s", stmt.Name)
+		return nil, msgs.NewBuildSQLError("DROP CONSTRAINT", localeutil.Phrase("constraint %s not found", stmt.Name))
 	}
 
 	delete(info.Constraints, stmt.Name)

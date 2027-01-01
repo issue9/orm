@@ -8,6 +8,7 @@ import (
 	"errors"
 
 	"github.com/issue9/orm/v6/core"
+	"github.com/issue9/orm/v6/internal/msgs"
 )
 
 // CreateViewStmt 创建视图的语句
@@ -134,7 +135,7 @@ func (stmt *DropViewStmt) Name(name string) *DropViewStmt {
 // DDLSQL 返回删除视图的 SQL 语句
 func (stmt *DropViewStmt) DDLSQL() ([]string, error) {
 	if len(stmt.name) == 0 {
-		return nil, SyntaxError("DROP VIEW", "未指定表名")
+		return nil, msgs.NewBuildSQLError("DROP VIEW", msgs.UnsetTableName)
 	}
 
 	query := core.NewBuilder("DROP VIEW IF EXISTS ").
@@ -178,7 +179,7 @@ func (stmt *ViewExistsStmt) Reset() *ViewExistsStmt {
 
 func (stmt *ViewExistsStmt) SQL() (string, []any, error) {
 	if stmt.name == "" {
-		return "", nil, SyntaxError("VIEW EXISTS", "未指定表名")
+		return "", nil, msgs.NewBuildSQLError("VIEW EXISTS", msgs.UnsetTableName)
 	}
 
 	sql, args := stmt.Dialect().ExistsSQL(stmt.name, true)
@@ -193,7 +194,7 @@ func (stmt *ViewExistsStmt) Exists() (bool, error) {
 
 	name, err := fetchColumn[string](rows, "name")
 	switch {
-	case errors.Is(err, ErrNoData):
+	case errors.Is(err, ErrNoData()):
 		return false, nil
 	case err != nil:
 		return false, err

@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/issue9/assert/v6"
+	"github.com/issue9/localeutil"
 )
 
 func TestNewModel(t *testing.T) {
@@ -50,7 +51,7 @@ func TestModel_SetAutoIncrement(t *testing.T) {
 	a.NotError(err).NotNil(ai2)
 	ai2.Name = "ai2"
 	a.NotError(m.AddColumns(ai2))
-	a.ErrorString(m.SetAutoIncrement(ai2), "必须是数值类型")
+	a.Equal(m.SetAutoIncrement(ai2), errColMustNumber("ai2"))
 
 	// 存在主键
 	m.Reset()
@@ -127,7 +128,7 @@ func TestModel_SetOCC(t *testing.T) {
 	a.NotError(err).NotNil(ai)
 	ai.Name = "ai"
 	a.NotError(m.AddColumn(ai))
-	a.ErrorString(m.SetOCC(ai), "必须是数值类型")
+	a.Equal(m.SetOCC(ai), errColMustNumber("ai"))
 
 	// 正常
 	ai, err = NewColumn(Int)
@@ -280,10 +281,10 @@ func TestConstraint_sanitize(t *testing.T) {
 	a.NotError(c.sanitize())
 
 	c = &Constraint{}
-	a.ErrorString(c.sanitize(), "未指定约束名")
+	a.Equal(c.sanitize(), localeutil.Error("unset constraint name"))
 
 	c = &Constraint{Name: "abc"}
-	a.ErrorString(c.sanitize(), "并未指定列")
+	a.Equal(c.sanitize(), localeutil.Error("constraint %s columns is empty", "abc"))
 }
 
 func TestForeignKey_sanitize(t *testing.T) {
@@ -293,11 +294,11 @@ func TestForeignKey_sanitize(t *testing.T) {
 	a.NotError(fk.sanitize())
 
 	fk = &ForeignKey{}
-	a.ErrorString(fk.sanitize(), "未指定外键的约束名")
+	a.Equal(fk.sanitize(), localeutil.Error("unset fk constraint name"))
 
 	fk = &ForeignKey{Name: "fk"}
-	a.ErrorString(fk.sanitize(), "并未指定列")
+	a.Equal(fk.sanitize(), localeutil.Error("fk constraint %s columns is empty", "fk"))
 
 	fk = &ForeignKey{Name: "fk", Column: &Column{}}
-	a.ErrorString(fk.sanitize(), "缺少必要的字段 ref")
+	a.Equal(fk.sanitize(), localeutil.Error("fk constraint %s columns unset ref field", "fk"))
 }

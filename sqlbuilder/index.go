@@ -4,7 +4,10 @@
 
 package sqlbuilder
 
-import "github.com/issue9/orm/v6/core"
+import (
+	"github.com/issue9/orm/v6/core"
+	"github.com/issue9/orm/v6/internal/msgs"
+)
 
 // CreateIndexStmt 创建索引的语句
 type CreateIndexStmt struct {
@@ -68,11 +71,11 @@ func (stmt *CreateIndexStmt) DDLSQL() ([]string, error) {
 	}
 
 	if stmt.table == "" {
-		return nil, SyntaxError("CREATE INDEX", "未指定表名")
+		return nil, msgs.NewBuildSQLError("CREATE INDEX", msgs.UnsetTableName)
 	}
 
 	if len(stmt.cols) == 0 {
-		return nil, SyntaxError("CREATE INDEX", "未指定列")
+		return nil, msgs.NewBuildSQLError("CREATE INDEX", msgs.UnsetColumn)
 	}
 
 	var builder *core.Builder

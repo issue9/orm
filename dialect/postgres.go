@@ -7,13 +7,13 @@ package dialect
 import (
 	"database/sql"
 	"database/sql/driver"
-	"errors"
 	"fmt"
 	"os"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/issue9/localeutil"
 	"github.com/lib/pq"
 
 	"github.com/issue9/orm/v6/core"
@@ -81,7 +81,7 @@ func (p *postgres) Fix(query string, args []any) (string, []any, error) {
 	return query, args, nil
 }
 
-var errInvalidDollar = errors.New("语句中包含非法的字符串:$")
+var errInvalidDollar = localeutil.Error("The statement contains an illegal string: $")
 
 func (p *postgres) replace(query string) (string, error) {
 	if strings.IndexByte(query, '?') < 0 {

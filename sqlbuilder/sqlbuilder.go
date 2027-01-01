@@ -11,7 +11,6 @@ package sqlbuilder
 import (
 	"context"
 	"database/sql"
-	"fmt"
 
 	"github.com/issue9/orm/v6/core"
 )
@@ -54,14 +53,4 @@ type (
 )
 
 // New 声明 SQLBuilder 实例
-func New(e core.Engine) *SQLBuilder {
-	return &SQLBuilder{engine: e}
-}
-
-// SyntaxError 返回语法错误的信息
-//
-// typ 表示语句的类型，比如 SELECT、UPDATE 等；
-// msg 为具体的错误信息；
-func SyntaxError(typ string, msg any) error {
-	return fmt.Errorf("在 %s 语句中存在语法错误 %s", typ, msg)
-}
+func New(e core.Engine) *SQLBuilder { return &SQLBuilder{engine: e} }

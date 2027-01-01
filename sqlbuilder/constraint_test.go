@@ -9,6 +9,7 @@ import (
 
 	"github.com/issue9/assert/v6"
 
+	"github.com/issue9/orm/v6/internal/msgs"
 	"github.com/issue9/orm/v6/internal/test"
 	"github.com/issue9/orm/v6/sqlbuilder"
 )
@@ -48,12 +49,12 @@ func TestConstraint(t *testing.T) {
 		a.Error(err, "并未出错 @%s", t.DriverName)
 
 		err = dropStmt.Reset().Exec()
-		a.ErrorString(err, "未指定表名")
+		a.Equal(err, msgs.NewBuildSQLError("DROP CONSTRAINT", msgs.UnsetTableName))
 
 		err = dropStmt.Reset().Table("tbl").Exec()
-		a.ErrorString(err, "未指定名称").
-			ErrorString(addStmt.Reset().Unique("", "name").Exec(), "未指定表名").
-			ErrorString(addStmt.Reset().Table("users").Unique("", "name").Exec(), "未指定名称")
+		a.Equal(err, msgs.NewBuildSQLError("DROP CONSTRAINT", msgs.UnsetConstraintName)).
+			Equal(addStmt.Reset().Unique("", "name").Exec(), msgs.NewBuildSQLError("ADD CONSTRAINT", msgs.UnsetTableName)).
+			Equal(addStmt.Reset().Table("users").Unique("", "name").Exec(), msgs.NewBuildSQLError("ADD CONSTRAINT", msgs.UnsetConstraintName))
 	})
 }
 

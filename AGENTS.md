@@ -22,6 +22,7 @@ go install github.com/caixw/gomsgs
 - 格式化：`gofmt -w <修改的 Go 文件>`
 - 静态检查：`go vet -v ./...`
 - 全量测试：`go test -v ./...`
+- 生成代码：`go generate ./...`
 - 覆盖率测试：`go test -coverprofile=coverage.txt -covermode=atomic ./...`
 - 针对某个包测试：`go test ./handlers/...`
 - 针对某个测试运行：`go test ./... -run TestName`

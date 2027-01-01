@@ -4,7 +4,10 @@
 
 package sqlbuilder
 
-import "github.com/issue9/orm/v6/core"
+import (
+	"github.com/issue9/orm/v6/core"
+	"github.com/issue9/orm/v6/internal/msgs"
+)
 
 // DeleteStmt 表示删除操作的 SQL 语句
 type DeleteStmt struct {
@@ -34,14 +37,14 @@ func (stmt *DeleteStmt) Table(table string) *DeleteStmt {
 	return stmt
 }
 
-// SQL 获取 SQL 语句，以及其参数对应的具体值
+// SQL 获取 SQL 语句以及其参数对应的具体值
 func (stmt *DeleteStmt) SQL() (string, []any, error) {
 	if stmt.err != nil {
 		return "", nil, stmt.Err()
 	}
 
 	if stmt.table == "" {
-		return "", nil, SyntaxError("DELETE", "未指定表名")
+		return "", nil, msgs.NewBuildSQLError("DELETE", msgs.UnsetTableName)
 	}
 
 	query, args, err := stmt.WhereStmt().SQL()

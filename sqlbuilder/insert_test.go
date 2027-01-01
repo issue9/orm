@@ -11,6 +11,7 @@ import (
 	"github.com/issue9/assert/v6"
 
 	"github.com/issue9/orm/v6/core"
+	"github.com/issue9/orm/v6/internal/msgs"
 	"github.com/issue9/orm/v6/internal/test"
 	"github.com/issue9/orm/v6/sqlbuilder"
 )
@@ -52,11 +53,11 @@ func TestInsert(t *testing.T) {
 
 		i.Reset().Columns("id", "name")
 		_, err = i.Exec()
-		a.ErrorString(err, "未指定表名")
+		a.Equal(err, msgs.NewBuildSQLError("INSERT", msgs.UnsetTableName))
 
 		i.Reset().Table(tableName).Columns("id", "name").Values("100")
 		_, err = i.Exec()
-		a.ErrorString(err, "列与值不匹配")
+		a.Equal(err, msgs.NewBuildSQLError("INSERT", msgs.ColumnValuesNotMatch))
 
 		// default value
 		_, err = i.Reset().Table(tableName).Exec()

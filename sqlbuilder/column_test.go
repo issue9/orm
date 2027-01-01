@@ -10,6 +10,7 @@ import (
 	"github.com/issue9/assert/v6"
 
 	"github.com/issue9/orm/v6/core"
+	"github.com/issue9/orm/v6/internal/msgs"
 	"github.com/issue9/orm/v6/internal/test"
 	"github.com/issue9/orm/v6/sqlbuilder"
 )
@@ -49,13 +50,13 @@ func TestColumn(t *testing.T) {
 		t.NotError(err, "%s@%s", err, t.DriverName)
 
 		err = addStmt.Reset().Exec()
-		a.ErrorString(err, "未指定表名")
+		a.Equal(err, msgs.NewBuildSQLError("ALTER TABLE ADD", msgs.UnsetTableName))
 
 		err = addStmt.Reset().Table("users").Exec()
-		a.ErrorString(err, "未指定列")
+		a.Equal(err, msgs.NewBuildSQLError("ALTER TABLE ADD", msgs.UnsetColumn))
 
 		err = dropStmt.Reset().Exec()
-		a.ErrorString(err, "未指定表名")
+		a.Equal(err, msgs.NewBuildSQLError("DROP COLUMN", msgs.UnsetTableName))
 	})
 
 	// 添加主键

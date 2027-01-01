@@ -7,9 +7,10 @@ package sqlbuilder
 import (
 	"context"
 	"database/sql"
-	"errors"
 
+	"github.com/issue9/localeutil"
 	"github.com/issue9/orm/v6/core"
+	"github.com/issue9/orm/v6/internal/msgs"
 )
 
 // InsertStmt 表示插入操作的 SQL 语句
@@ -63,7 +64,7 @@ func (stmt *InsertStmt) Table(table string) *InsertStmt {
 // 当通过 Values() 指定多行数据时，再使用 KeyValue 会出错
 func (stmt *InsertStmt) KeyValue(col string, val any) *InsertStmt {
 	if len(stmt.args) > 1 {
-		stmt.err = errors.New("多列模式，不能调用 KeyValue 函数")
+		panic("多列模式，不能调用 KeyValue 函数")
 	}
 
 	if len(stmt.args) == 0 {
@@ -112,7 +113,7 @@ func (stmt *InsertStmt) SQL() (string, []any, error) {
 	}
 
 	if stmt.table == "" {
-		return "", nil, SyntaxError("INSERT", "未指定表名")
+		return "", nil, msgs.NewBuildSQLError("INSERT", msgs.UnsetTableName)
 	}
 
 	builder := core.NewBuilder("INSERT INTO ").QuoteKey(stmt.table)
@@ -127,7 +128,7 @@ func (stmt *InsertStmt) SQL() (string, []any, error) {
 
 	for _, vals := range stmt.args {
 		if len(vals) != len(stmt.cols) {
-			return "", nil, SyntaxError("INSERT", "列与值不匹配")
+			return "", nil, msgs.NewBuildSQLError("INSERT", msgs.ColumnValuesNotMatch)
 		}
 	}
 
@@ -206,7 +207,7 @@ func (stmt *InsertStmt) LastInsertID(col string) (int64, error) {
 func (stmt *InsertStmt) LastInsertIDContext(ctx context.Context, col string) (id int64, err error) {
 	if len(stmt.args) > 1 {
 		// mysql 没有好的方法可以处理多行插入数据时，返回最大的 ID 值。
-		return 0, errors.New("多行插入语句，无法获取 LastInsertIDContext")
+		return 0, msgs.NewBuildSQLError("INSERT", localeutil.Phrase("multiple rows statements can not get last id"))
 	}
 
 	q, apd := stmt.Dialect().LastInsertIDSQL(stmt.table, col)
